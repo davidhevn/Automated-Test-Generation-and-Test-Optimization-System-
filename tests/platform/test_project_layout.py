@@ -84,3 +84,11 @@ def test_dependencies_are_pinned_with_double_equals(name):
         if not line or line.startswith(("#", "-r ")):
             continue
         assert "==" in line, f"{name}: '{line}' is not pinned with =="
+
+
+def test_pytest_console_script_can_import_project_packages():
+    """Regression: CI runs the bare `pytest` command, which does not add the CWD to sys.path."""
+    import tomllib
+
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "." in config["tool"]["pytest"]["ini_options"]["pythonpath"]
