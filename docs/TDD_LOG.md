@@ -1,0 +1,35 @@
+# TDD Log (Red → Green → Refactor)
+
+Evidence for report Table 12. One entry per observed cycle. Phase 1 owner: Nguyen Dai Hoang.
+Output quoted below was observed while developing Phase 1 (`pytest -m platform`).
+
+## Phase 1 — Hoang
+
+### Cycle 1 — Platform core (config, DB, interfaces, faults, API skeleton)
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `test_config.py`, `test_interfaces.py`, `test_faults.py`, `test_db_roundtrip.py`, `test_health.py`, `test_api_stubs.py` first. Running `pytest tests/platform` stopped with `ImportError: cannot import name 'config' from 'app' (unknown location)` — no application code existed yet. |
+| 🟢 **GREEN** | Created the `app` / `sut_orderbooker` packages, `config.py` (pydantic-settings), `db.py` (SQLAlchemy engine with WAL), `models/entities.py` (6 tables + schemas), `engine/interfaces.py`, `sut_orderbooker/faults.py`. The 31 tests for config / interfaces / faults / db passed on the first run. |
+| 🔵 **REFACTOR** | Set `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml` to remove the pytest-asyncio deprecation warning; marked ORM classes `TestCase`/`TestRun`/`TestResult` with `__test__ = False` so pytest never collects them. |
+
+### Cycle 2 — API skeleton, SUT stubs and example spec
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | `test_api_stubs.py` (11 contract endpoints must answer 501 and appear in OpenAPI), `test_sut_stubs.py` (signatures + shared error base class) and `test_spec_example.py` (18 unique decision rules that agree with an independent restatement of the discount rule) were written before `main.py`, the routers, the SUT stubs and `specs/pricing.spec.yaml` existed. |
+| 🟢 **GREEN** | Implemented `create_app()` with `/api/health` and 4 stub routers (`not_implemented()` → HTTP 501), SUT stubs + `errors.py`, and generated the spec from the business rule. Full suite: **117 passed**, only the layout checks of the next cycle failed. |
+| 🔵 **REFACTOR** | Moved the shared 501 behaviour into `app/api/_common.py` instead of repeating `HTTPException(...)` in every route. |
+
+### Cycle 3 — Project layout and dependency pinning
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | `test_project_layout.py` required `docs/PROGRESS.md` and `docs/TDD_LOG.md`; a new test required every dependency to be pinned with `==`. Result: `4 failed, 42 passed` (2 missing docs, `requirements.txt` and `requirements-dev.txt` still used `>=`). |
+| 🟢 **GREEN** | Pinned all dependencies to the versions verified in a clean `.venv`, added the two docs. |
+| 🔵 **REFACTOR** | Layout/pinning checks are table-driven (`parametrize`) so adding a required file is a one-line change. |
+
+> Trung and Trang: add your own cycles below, under your name (>= 3 per phase owner).
+
+## Phase 2 / 6 — Trung
+_(to be filled)_
+
+## Phase 3 / 5 / 7B — Trang
+_(to be filled)_

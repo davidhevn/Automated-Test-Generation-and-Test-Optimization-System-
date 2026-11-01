@@ -1,0 +1,146 @@
+# CONTRACTS — Interfaces between phases
+
+> **Frozen at Phase 1 (v0.1.0).** Source of truth for everything the three team members share. To change anything here, edit this file **in the same PR** and notify the team. Sections keep the numbering of `docs/PROJECT_PLAN.md` (section 4).
+
+## 4. HỢP ĐỒNG GIAO TIẾP GIỮA CÁC PHASE (Contracts)
+
+> Phần này là "nguồn sự thật". Hoàng sẽ chép nguyên văn vào `docs/CONTRACTS.md` ở Phase 1.
+
+### 4.1 Cấu trúc thư mục chuẩn
+
+```
+autotestopt-system/
+├── app/
+│   ├── main.py · config.py · db.py
+│   ├── models/entities.py
+│   ├── engine/
+│   │   ├── interfaces.py          # dataclass + Protocol dùng chung (P1)
+│   │   ├── spec_parser.py         # P3
+│   │   ├── combinatorial_gen.py   # P3
+│   │   ├── ai_synthesizer.py      # P4
+│   │   ├── playwright_gen.py      # P5
+│   │   ├── git_churn.py           # P6
+│   │   ├── risk_prioritizer.py    # P6
+│   │   ├── coverage_analyzer.py   # P6
+│   │   └── report_exporter.py     # P6
+│   ├── api/ routes_spec.py · routes_generation.py · routes_review.py · routes_execution.py   # P7A
+│   └── web/ index.html · app.js · styles.css                                                 # P7B
+├── sut_orderbooker/               # P2
+│   ├── pricing_engine.py · inventory_service.py · checkout_controller.py
+│   ├── auth_service.py · refund_service.py · faults.py · server.py · web_ui/
+├── specs/ pricing.spec.yaml · inventory.spec.yaml · workflows.yaml
+├── tests/ platform/ · baseline_manual/ · generated_unit/ · e2e_playwright/{pages/}
+├── experiments/ run_experiment.py
+├── docs/ CONTRACTS.md · TDD_LOG.md · PROGRESS.md
+├── .github/ workflows/autotestopt-ci.yml · PULL_REQUEST_TEMPLATE.md
+└── Dockerfile · docker-compose.yml · pyproject.toml · requirements.txt · requirements-dev.txt · .env.example · README.md
+```
+
+### 4.2 Dataclass & interface dùng chung — `app/engine/interfaces.py` (Hoàng viết ở P1)
+
+```python
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Protocol
+
+class Technique(str, Enum):
+    EP = "EP"; BVA = "BVA"; DT = "DT"; AI = "AI"; UI = "UI"
+
+class ReviewStatus(str, Enum):
+    NOT_REQUIRED = "NOT_REQUIRED"     # test sinh bằng thuật toán tất định (EP/BVA/DT)
+    PENDING_REVIEW = "PENDING_REVIEW" # test do AI sinh, chờ người duyệt
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+@dataclass
+class GeneratedTest:
+    test_id: str                 # ví dụ "TC-BVA-001"
+    technique: Technique
+    target_module: str           # "pricing_engine"
+    target_function: str         # "validate_quantity"
+    inputs: dict[str, Any]
+    expected: Any                # giá trị trả về, hoặc {"raises": "InvalidQuantityError"}
+    description: str = ""
+    code: str | None = None      # nguồn pytest (bắt buộc với technique=AI)
+    review_status: ReviewStatus = ReviewStatus.NOT_REQUIRED
+
+class LLMProvider(Protocol):
+    def generate_tests(self, prompt: str) -> str: ...   # trả về mã pytest dạng text
+```
+
+Hàm **ghi file pytest** dùng chung: `write_pytest_file(tests: list[GeneratedTest], out_path: str) -> str` (Trang viết ở P3; P4 tái sử dụng). **Ràng buộc cứng:** hàm này **từ chối** (raise `ReviewRequiredError`) mọi test có `technique=AI` mà `review_status != APPROVED`.
+
+### 4.3 Định dạng Spec YAML — `specs/*.spec.yaml`
+
+```yaml
+module: pricing_engine
+functions:
+  - name: validate_quantity
+    params:
+      - {name: qty, type: int, min: 1, max: 100, step: 1}   # → EP + BVA
+    raises: {exception: InvalidQuantityError, when: out_of_range}
+  - name: calculate_discount
+    params:
+      - {name: tier,          type: enum, values: [STANDARD, SILVER, GOLD]}
+      - {name: coupon,        type: enum, values: [NONE, WELCOME10, VIP20]}
+      - {name: is_flash_sale, type: bool}
+    decision_table:          # → Decision Table (có thể sinh tự động bằng tích Descartes + expected)
+      conditions: [tier, coupon, is_flash_sale]
+      rules:
+        - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
+        # ... đủ 18 rule (3×3×2)
+```
+
+### 4.4 SUT OrderBooker — API công khai (Trung hiện thực ở P2, Trang dùng ngay để sinh test)
+
+| Module | Hàm / Lớp | Quy tắc nghiệp vụ |
+| :--- | :--- | :--- |
+| `pricing_engine` | `validate_quantity(qty:int)->int` | Hợp lệ 1…100, ngoài khoảng → `InvalidQuantityError` |
+| | `validate_subtotal(subtotal:float)->float` | Hợp lệ 0.01…10000.00, ngoài khoảng → `InvalidSubtotalError` |
+| | `calculate_discount(tier, coupon, is_flash_sale)->float` | `max(tier_rate, coupon_rate) + (0.15 nếu flash sale)`, **trần 0.30**. tier: STANDARD 0 / SILVER 0.05 / GOLD 0.10. coupon: NONE 0 / WELCOME10 0.10 / VIP20 0.20 (**chỉ GOLD**, tier khác → 0). Ví dụ: GOLD+VIP20, không flash = **0.20** |
+| | `calculate_tax(amount:float)->float` | 8.25%, làm tròn 2 chữ số (half-up) |
+| | `calculate_shipping(tier, subtotal)->float` | Phí 9.99; GOLD miễn phí khi `subtotal >= 100`; tier khác miễn phí khi `>= 200` |
+| | `price_order(unit_price, qty, tier, coupon, is_flash_sale)->OrderPrice` | Dataclass: `subtotal, discount_rate, discount_amount, tax, shipping, total` |
+| `inventory_service` | `InventoryService.reserve(sku, qty)`, `release(sku, qty)`, `restock(sku, qty)`, `stock_of(sku)` | Không cho tồn kho âm; reserve lỗi phải rollback |
+| `checkout_controller` | `CheckoutController.checkout(cart, user, payment_gateway)->Order` | Giỏ rỗng → `EmptyCartError`; gateway timeout → rollback kho; chống thanh toán trùng |
+| `auth_service` | `AuthService.login(email, password)`, `register(email, password)` | Khóa tài khoản **ở lần sai thứ 5**; email không phân biệt hoa/thường |
+| `refund_service` | `RefundService.refund(order_id, amount, admin_id)` | Chỉ trong **30 ngày** (ngày 30 vẫn hợp lệ); refund ≤ số tiền đã trả; ghi audit log có `admin_id` |
+
+> Trung được phép tinh chỉnh chi tiết nhưng **phải cập nhật bảng này + `specs/*.yaml` + báo Trang** trong cùng PR.
+
+### 4.5 Fault injection — `sut_orderbooker/faults.py` (Trung)
+```python
+def is_active(fault_id: str) -> bool:   # đọc env FAULTS="F01,F05,..." ; mặc định rỗng = bản đúng (golden)
+```
+Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhánh `if faults.is_active("F01"):`** làm sai hành vi. Danh sách mô tả đầy đủ nằm trong report Appendix C — Trung bám đúng ID/mô tả để số liệu báo cáo khớp.
+
+### 4.6 Bảng dữ liệu (SQLite) — `app/models/entities.py`
+`RequirementSpec(id, name, format, content, created_at)` · `TestCase(id, spec_id, test_id, technique, target_module, target_function, code, expected_json, review_status, reviewer, reviewed_at)` · `TestRun(id, started_at, strategy, total, passed, failed)` · `TestResult(id, run_id, test_id, status, duration_ms)` · `DefectRecord(id, module, fault_id, severity, found_by_test)` · `CoverageReport(id, run_id, module, line_pct, branch_pct)`.
+
+### 4.7 REST API (P7A) — tiền tố `/api`
+| Method | Endpoint | Mô tả |
+| :--- | :--- | :--- |
+| GET | `/health` | Kiểm tra sống |
+| POST | `/specs` | Upload spec YAML/JSON |
+| POST | `/generate/combinatorial` | Sinh EP/BVA/DT từ spec |
+| POST | `/generate/ai` | Sinh test bằng LLM → trạng thái `PENDING_REVIEW` |
+| GET | `/review/queue` | Danh sách test chờ duyệt |
+| POST | `/review/{id}/approve` · `/reject` · `/edit` | Duyệt / từ chối / sửa code rồi duyệt |
+| POST | `/execute` | Chạy suite (strategy: `risk` \| `greedy` \| `random` \| `original`) |
+| GET | `/coverage/{run_id}` | Line/Branch % theo module |
+| GET | `/report/{run_id}.html` · `.md` | Xuất Test Report |
+
+---
+
+### 4.8 Clarifications added in Phase 1 (implemented in code)
+
+| Topic | Decision |
+| :--- | :--- |
+| Shared SUT errors | All SUT exceptions live in `sut_orderbooker/errors.py` and derive from `OrderBookerError`. Each SUT module re-exports the ones it raises: `pricing_engine` -> `InvalidQuantityError`, `InvalidSubtotalError`; `inventory_service` -> `OutOfStockError`; `checkout_controller` -> `EmptyCartError`; `auth_service` -> `AccountLockedError`, `InvalidCredentialsError`; `refund_service` -> `RefundNotAllowedError`. Generated tests reference errors by class name (`expected = {"raises": "InvalidQuantityError"}`) and import them from the module under test. |
+| Fault API | `sut_orderbooker.faults` exposes `FAULT_IDS` (F01..F20), `active_faults()` and `is_active(id)`. IDs are normalised (`F-01`, `f01` and ` F01 ` are equal). Unknown IDs (e.g. `F99`) raise `ValueError` so typos fail loudly. The environment variable is read on every call, so tests can use `monkeypatch.setenv("FAULTS", "F01")`. |
+| Stubs | Until Phase 2 every SUT function/method raises `NotImplementedError` with the exact signature of section 4.4. `OrderPrice`, `Cart`, `CartItem` and `Order` dataclasses are defined as contract types and may be **extended** (not renamed) by Phase 2. |
+| API stubs | Every endpoint of section 4.7 answers `501` with `detail` naming the implementing phase. Path parameters: `/review/{item_id}/...`, `/coverage/{run_id}`, `/report/{run_id}.html` and `.md`. |
+| LLM provider | `LLMProvider` is `runtime_checkable`; implementations arrive in Phase 4. |
+| Pytest markers | Applied automatically by folder in `tests/conftest.py`: `tests/platform` -> `platform`, `baseline_manual` -> `unit`, `generated_unit` -> `generated`, `e2e_playwright` -> `e2e`. `--strict-markers` is on. |
+| Pytest collection | ORM classes `TestCase`/`TestRun`/`TestResult` set `__test__ = False` so pytest never tries to collect them. |
+

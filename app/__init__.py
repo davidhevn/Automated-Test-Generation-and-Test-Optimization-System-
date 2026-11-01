@@ -1,0 +1,1 @@
+"""AutoTestOpt platform package."""
