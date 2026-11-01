@@ -1,0 +1,41 @@
+[project]
+name = "autotestopt-system"
+version = "0.1.0"
+description = "AutoTestOpt - Automated Test Generation and Test Optimization System (Group 5 / Topic 5)"
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+markers = [
+    "platform: tests of the AutoTestOpt platform itself (app/, contracts)",
+    "unit: tests of the OrderBooker SUT (baseline manual tests)",
+    "e2e: Playwright end-to-end UI tests",
+    "generated: tests produced by AutoTestOpt (EP/BVA/DT and approved AI tests)",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app", "sut_orderbooker"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["tests/generated_unit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

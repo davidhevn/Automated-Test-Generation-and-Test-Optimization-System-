@@ -3,7 +3,7 @@
 > Software Engineering course project — **Group 5 / Topic 5**
 > Thai Nguyen University of Information and Communication Technology (ICTU) — Instructor: PhD. Nguyen Thanh Hai
 
-![status](https://img.shields.io/badge/status-planning-blue) ![python](https://img.shields.io/badge/python-3.12-informational) ![license](https://img.shields.io/badge/license-academic-lightgrey)
+![status](https://img.shields.io/badge/status-phase%201%20done-green) ![python](https://img.shields.io/badge/python-3.12-informational) ![license](https://img.shields.io/badge/license-academic-lightgrey)
 
 ## 1. Overview
 
@@ -31,12 +31,14 @@ Core capabilities (Topic 5 requirements):
 
 ## 3. Project Plan
 
+Shared interfaces between phases are frozen in **[docs/CONTRACTS.md](docs/CONTRACTS.md)**; progress is tracked in **[docs/PROGRESS.md](docs/PROGRESS.md)**.
+
 The full, detailed implementation plan (phases, owners, contracts between phases, definition of done,
 schedule, risks) is in **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)**.
 
 | Phase | Name | Owner | Status |
 | :-: | :--- | :--- | :-: |
-| 1 | Project foundation, infrastructure, contracts | Hoang | 🔄 In progress |
+| 1 | Project foundation, infrastructure, contracts | Hoang | ✅ Done (in review) |
 | 2 | SUT OrderBooker + 20 seeded faults + baseline tests | Trung | ⏳ Planned |
 | 3 | EP / BVA / Decision Table engine + spec parser | Trang | ⏳ Planned |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | ⏳ Planned |
@@ -62,7 +64,7 @@ autotestopt-system/
 
 Data flow: **Parse Spec → Generate Tests (EP/BVA/DT + AI) → HITL Review → Prioritize & Execute → Coverage & Report**.
 
-## 5. Getting Started *(available after Phase 1 is merged)*
+## 5. Getting Started
 
 ```powershell
 git clone https://github.com/davidhevn/Automated-Test-Generation-and-Test-Optimization-System-.git

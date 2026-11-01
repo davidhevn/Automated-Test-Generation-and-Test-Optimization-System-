@@ -1,0 +1,35 @@
+# Example specification (Phase 1). Contract: docs/CONTRACTS.md section 4.3
+# discount = max(tier_rate, coupon_rate) + 0.15 if flash sale, capped at 0.30;
+# VIP20 is only effective for GOLD. Owner of business rules: Phase 2 (Trung).
+module: pricing_engine
+functions:
+  - name: validate_quantity
+    params:
+      - {name: qty, type: int, min: 1, max: 100, step: 1}
+    raises: {exception: InvalidQuantityError, when: out_of_range}
+  - name: calculate_discount
+    params:
+      - {name: tier, type: enum, values: [STANDARD, SILVER, GOLD]}
+      - {name: coupon, type: enum, values: [NONE, WELCOME10, VIP20]}
+      - {name: is_flash_sale, type: bool}
+    decision_table:
+      conditions: [tier, coupon, is_flash_sale]
+      rules:
+        - {when: {tier: STANDARD, coupon: NONE, is_flash_sale: false}, expect: 0.00}
+        - {when: {tier: STANDARD, coupon: NONE, is_flash_sale: true}, expect: 0.15}
+        - {when: {tier: STANDARD, coupon: WELCOME10, is_flash_sale: false}, expect: 0.10}
+        - {when: {tier: STANDARD, coupon: WELCOME10, is_flash_sale: true}, expect: 0.25}
+        - {when: {tier: STANDARD, coupon: VIP20, is_flash_sale: false}, expect: 0.00}
+        - {when: {tier: STANDARD, coupon: VIP20, is_flash_sale: true}, expect: 0.15}
+        - {when: {tier: SILVER, coupon: NONE, is_flash_sale: false}, expect: 0.05}
+        - {when: {tier: SILVER, coupon: NONE, is_flash_sale: true}, expect: 0.20}
+        - {when: {tier: SILVER, coupon: WELCOME10, is_flash_sale: false}, expect: 0.10}
+        - {when: {tier: SILVER, coupon: WELCOME10, is_flash_sale: true}, expect: 0.25}
+        - {when: {tier: SILVER, coupon: VIP20, is_flash_sale: false}, expect: 0.05}
+        - {when: {tier: SILVER, coupon: VIP20, is_flash_sale: true}, expect: 0.20}
+        - {when: {tier: GOLD, coupon: NONE, is_flash_sale: false}, expect: 0.10}
+        - {when: {tier: GOLD, coupon: NONE, is_flash_sale: true}, expect: 0.25}
+        - {when: {tier: GOLD, coupon: WELCOME10, is_flash_sale: false}, expect: 0.10}
+        - {when: {tier: GOLD, coupon: WELCOME10, is_flash_sale: true}, expect: 0.25}
+        - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
+        - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: true}, expect: 0.30}
