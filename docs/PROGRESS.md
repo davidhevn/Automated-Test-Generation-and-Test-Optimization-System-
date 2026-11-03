@@ -4,7 +4,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 
 | Phase | Name | Owner | Reviewer | Status | Notes |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Branch `feat/p1-project-foundation`; awaiting review by Trang, then tag `v0.1.0` |
+| 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Merged PR #1 & PR #2 (2-member plan) into `main`; tagged `v0.1.0` |
 | 2A | SUT OrderBooker Core (5 modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ | Stubs + `faults.py` + `errors.py` are ready in `sut_orderbooker/` |
 | 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ | Example spec: `specs/pricing.spec.yaml`; interfaces: `app/engine/interfaces.py` |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | Trang | ⏳ | |
@@ -26,4 +26,4 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 - [x] SUT stubs with final signatures, `errors.py`, `faults.py` (fault switchboard)
 - [x] Example spec `specs/pricing.spec.yaml` (2 functions, full 18-rule decision table)
 - [x] Platform tests (122 passed, 100% coverage), `docs/TDD_LOG.md`, CI skeleton, PR template, `CONTRIBUTING.md`
-- [ ] Review by Trang → merge → tag `v0.1.0` → start Phases 2A & 3 in parallel
+- [x] Merged PR #1 → merge → tag `v0.1.0` → start Phases 2A & 3 in parallel

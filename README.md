@@ -37,7 +37,7 @@ The full, detailed implementation plan (phases, owners, contracts between phases
 
 | Phase | Name | Owner | Reviewer | Status |
 | :-: | :--- | :--- | :--- | :-: |
-| 1 | Project foundation, infrastructure, contracts & CI | Hoang | Trang | ✅ Done (in review) |
+| 1 | Project foundation, infrastructure, contracts & CI | Hoang | Trang | ✅ Merged (v0.1.0) |
 | 2A | SUT OrderBooker Core (5 Python modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ Planned |
 | 3 | EP / 6-point BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ Planned |
 | 4 | AI synthesizer + AST guard + HITL review service | Hoang | Trang | ⏳ Planned |
