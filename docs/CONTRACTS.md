@@ -1,10 +1,10 @@
 # CONTRACTS — Interfaces between phases
 
-> **Frozen at Phase 1 (v0.1.0).** Source of truth for everything the three team members share. To change anything here, edit this file **in the same PR** and notify the team. Sections keep the numbering of `docs/PROJECT_PLAN.md` (section 4).
+> **Frozen at Phase 1 (v0.1.0).** Source of truth for everything the two team members (Hoang & Trang) share. To change anything here, edit this file **in the same PR** and notify your teammate. Sections keep the numbering of `docs/PROJECT_PLAN.md` (section 4).
 
 ## 4. HỢP ĐỒNG GIAO TIẾP GIỮA CÁC PHASE (Contracts)
 
-> Phần này là "nguồn sự thật". Hoàng sẽ chép nguyên văn vào `docs/CONTRACTS.md` ở Phase 1.
+> Phần này là "nguồn sự thật" đã được đóng băng trong `docs/CONTRACTS.md` ở Phase 1.
 
 ### 4.1 Cấu trúc thư mục chuẩn
 
@@ -14,39 +14,39 @@ autotestopt-system/
 │   ├── main.py · config.py · db.py
 │   ├── models/entities.py
 │   ├── engine/
-│   │   ├── interfaces.py          # dataclass + Protocol dùng chung (P1)
-│   │   ├── spec_parser.py         # P3
-│   │   ├── combinatorial_gen.py   # P3
-│   │   ├── ai_synthesizer.py      # P4
-│   │   ├── playwright_gen.py      # P5
-│   │   ├── git_churn.py           # P6
-│   │   ├── risk_prioritizer.py    # P6
-│   │   ├── coverage_analyzer.py   # P6
-│   │   └── report_exporter.py     # P6
-│   ├── api/ routes_spec.py · routes_generation.py · routes_review.py · routes_execution.py   # P7A
-│   └── web/ index.html · app.js · styles.css                                                 # P7B
-├── sut_orderbooker/               # P2
+│   │   ├── interfaces.py          # dataclass + Protocol dùng chung (P1 - Hoàng)
+│   │   ├── spec_parser.py         # P3 - Trang
+│   │   ├── combinatorial_gen.py   # P3 - Trang
+│   │   ├── ai_synthesizer.py      # P4 - Hoàng
+│   │   ├── playwright_gen.py      # P5 - Trang
+│   │   ├── git_churn.py           # P6A - Hoàng
+│   │   ├── risk_prioritizer.py    # P6A - Hoàng
+│   │   ├── coverage_analyzer.py   # P6A - Hoàng
+│   │   └── report_exporter.py     # P6B - Trang
+│   ├── api/ routes_spec.py · routes_generation.py · routes_review.py · routes_execution.py   # P7A - Hoàng
+│   └── web/ index.html · app.js · styles.css                                                 # P7B - Trang
+├── sut_orderbooker/               # P2A (Hoàng: 5 module + faults) & P2B (Trang: server + web_ui)
 │   ├── pricing_engine.py · inventory_service.py · checkout_controller.py
-│   ├── auth_service.py · refund_service.py · faults.py · server.py · web_ui/
+│   ├── auth_service.py · refund_service.py · errors.py · faults.py · server.py · web_ui/
 ├── specs/ pricing.spec.yaml · inventory.spec.yaml · workflows.yaml
 ├── tests/ platform/ · baseline_manual/ · generated_unit/ · e2e_playwright/{pages/}
 ├── experiments/ run_experiment.py
-├── docs/ CONTRACTS.md · TDD_LOG.md · PROGRESS.md
+├── docs/ PROJECT_PLAN.md · CONTRACTS.md · TDD_LOG.md · PROGRESS.md
 ├── .github/ workflows/autotestopt-ci.yml · PULL_REQUEST_TEMPLATE.md
 └── Dockerfile · docker-compose.yml · pyproject.toml · requirements.txt · requirements-dev.txt · .env.example · README.md
 ```
 
-### 4.2 Dataclass & interface dùng chung — `app/engine/interfaces.py` (Hoàng viết ở P1)
+### 4.2 Dataclass & interface dùng chung — `app/engine/interfaces.py` (Hoàng đã viết ở P1)
 
 ```python
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Protocol
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Protocol, runtime_checkable
 
-class Technique(str, Enum):
+class Technique(StrEnum):
     EP = "EP"; BVA = "BVA"; DT = "DT"; AI = "AI"; UI = "UI"
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     NOT_REQUIRED = "NOT_REQUIRED"     # test sinh bằng thuật toán tất định (EP/BVA/DT)
     PENDING_REVIEW = "PENDING_REVIEW" # test do AI sinh, chờ người duyệt
     APPROVED = "APPROVED"
@@ -64,6 +64,10 @@ class GeneratedTest:
     code: str | None = None      # nguồn pytest (bắt buộc với technique=AI)
     review_status: ReviewStatus = ReviewStatus.NOT_REQUIRED
 
+class ReviewRequiredError(Exception):
+    """Raised when an AI-generated test that is not APPROVED is about to be written/run."""
+
+@runtime_checkable
 class LLMProvider(Protocol):
     def generate_tests(self, prompt: str) -> str: ...   # trả về mã pytest dạng text
 ```
@@ -84,14 +88,14 @@ functions:
       - {name: tier,          type: enum, values: [STANDARD, SILVER, GOLD]}
       - {name: coupon,        type: enum, values: [NONE, WELCOME10, VIP20]}
       - {name: is_flash_sale, type: bool}
-    decision_table:          # → Decision Table (có thể sinh tự động bằng tích Descartes + expected)
+    decision_table:          # → Decision Table (18 rule 3×3×2)
       conditions: [tier, coupon, is_flash_sale]
       rules:
         - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
         # ... đủ 18 rule (3×3×2)
 ```
 
-### 4.4 SUT OrderBooker — API công khai (Trung hiện thực ở P2, Trang dùng ngay để sinh test)
+### 4.4 SUT OrderBooker — API công khai (Hoàng hiện thực ở P2A, Trang dùng ngay cho P3 & P2B)
 
 | Module | Hàm / Lớp | Quy tắc nghiệp vụ |
 | :--- | :--- | :--- |
@@ -106,13 +110,13 @@ functions:
 | `auth_service` | `AuthService.login(email, password)`, `register(email, password)` | Khóa tài khoản **ở lần sai thứ 5**; email không phân biệt hoa/thường |
 | `refund_service` | `RefundService.refund(order_id, amount, admin_id)` | Chỉ trong **30 ngày** (ngày 30 vẫn hợp lệ); refund ≤ số tiền đã trả; ghi audit log có `admin_id` |
 
-> Trung được phép tinh chỉnh chi tiết nhưng **phải cập nhật bảng này + `specs/*.yaml` + báo Trang** trong cùng PR.
+> Nếu cần tinh chỉnh chi tiết, Hoàng phải cập nhật bảng này + `specs/*.yaml` + báo Trang trong cùng PR.
 
-### 4.5 Fault injection — `sut_orderbooker/faults.py` (Trung)
+### 4.5 Fault injection — `sut_orderbooker/faults.py` (Hoàng đã tạo switchboard ở P1, gắn 20 lỗi ở P2A)
 ```python
 def is_active(fault_id: str) -> bool:   # đọc env FAULTS="F01,F05,..." ; mặc định rỗng = bản đúng (golden)
 ```
-Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhánh `if faults.is_active("F01"):`** làm sai hành vi. Danh sách mô tả đầy đủ nằm trong report Appendix C — Trung bám đúng ID/mô tả để số liệu báo cáo khớp.
+Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhánh `if faults.is_active("F01"):`** làm sai hành vi.
 
 ### 4.6 Bảng dữ liệu (SQLite) — `app/models/entities.py`
 `RequirementSpec(id, name, format, content, created_at)` · `TestCase(id, spec_id, test_id, technique, target_module, target_function, code, expected_json, review_status, reviewer, reviewed_at)` · `TestRun(id, started_at, strategy, total, passed, failed)` · `TestResult(id, run_id, test_id, status, duration_ms)` · `DefectRecord(id, module, fault_id, severity, found_by_test)` · `CoverageReport(id, run_id, module, line_pct, branch_pct)`.
@@ -138,7 +142,7 @@ Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhá
 | :--- | :--- |
 | Shared SUT errors | All SUT exceptions live in `sut_orderbooker/errors.py` and derive from `OrderBookerError`. Each SUT module re-exports the ones it raises: `pricing_engine` -> `InvalidQuantityError`, `InvalidSubtotalError`; `inventory_service` -> `OutOfStockError`; `checkout_controller` -> `EmptyCartError`; `auth_service` -> `AccountLockedError`, `InvalidCredentialsError`; `refund_service` -> `RefundNotAllowedError`. Generated tests reference errors by class name (`expected = {"raises": "InvalidQuantityError"}`) and import them from the module under test. |
 | Fault API | `sut_orderbooker.faults` exposes `FAULT_IDS` (F01..F20), `active_faults()` and `is_active(id)`. IDs are normalised (`F-01`, `f01` and ` F01 ` are equal). Unknown IDs (e.g. `F99`) raise `ValueError` so typos fail loudly. The environment variable is read on every call, so tests can use `monkeypatch.setenv("FAULTS", "F01")`. |
-| Stubs | Until Phase 2 every SUT function/method raises `NotImplementedError` with the exact signature of section 4.4. `OrderPrice`, `Cart`, `CartItem` and `Order` dataclasses are defined as contract types and may be **extended** (not renamed) by Phase 2. |
+| Stubs | Until Phase 2A every SUT function/method raises `NotImplementedError` with the exact signature of section 4.4. `OrderPrice`, `Cart`, `CartItem` and `Order` dataclasses are defined as contract types and may be **extended** (not renamed) by Phase 2A. |
 | API stubs | Every endpoint of section 4.7 answers `501` with `detail` naming the implementing phase. Path parameters: `/review/{item_id}/...`, `/coverage/{run_id}`, `/report/{run_id}.html` and `.md`. |
 | LLM provider | `LLMProvider` is `runtime_checkable`; implementations arrive in Phase 4. |
 | Pytest markers | Applied automatically by folder in `tests/conftest.py`: `tests/platform` -> `platform`, `baseline_manual` -> `unit`, `generated_unit` -> `generated`, `e2e_playwright` -> `e2e`. `--strict-markers` is on. |

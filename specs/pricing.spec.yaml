@@ -1,6 +1,6 @@
 # Example specification (Phase 1). Contract: docs/CONTRACTS.md section 4.3
 # discount = max(tier_rate, coupon_rate) + 0.15 if flash sale, capped at 0.30;
-# VIP20 is only effective for GOLD. Owner of business rules: Phase 2 (Trung).
+# VIP20 is only effective for GOLD. Owner of business rules: Phase 2A (Hoang).
 module: pricing_engine
 functions:
   - name: validate_quantity

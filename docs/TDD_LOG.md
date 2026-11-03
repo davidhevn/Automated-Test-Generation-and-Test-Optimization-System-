@@ -1,9 +1,10 @@
 # TDD Log (Red → Green → Refactor)
 
-Evidence for report Table 12. One entry per observed cycle. Phase 1 owner: Nguyen Dai Hoang.
+Evidence for report Table 12. One entry per observed cycle.
+Team members: **Nguyen Dai Hoang** (`DTC235210024`) and **Tran Thi Huyen Trang** (`DTC235340026`).
 Output quoted below was observed while developing Phase 1 (`pytest -m platform`).
 
-## Phase 1 — Hoang
+## Phases 1 / 2A / 4 / 6A / 7A / 8 — Nguyen Dai Hoang
 
 ### Cycle 1 — Platform core (config, DB, interfaces, faults, API skeleton)
 | Step | What happened |
@@ -26,16 +27,14 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 | 🟢 **GREEN** | Pinned all dependencies to the versions verified in a clean `.venv`, added the two docs. |
 | 🔵 **REFACTOR** | Layout/pinning checks are table-driven (`parametrize`) so adding a required file is a one-line change. |
 
-### Cycle 4 — CI failure: bare `pytest` could not import the project
+### Cycle 4 — CI failure: bare ``pytest`` could not import the project
 | Step | What happened |
 | :--- | :--- |
-| 🔴 **RED** | GitHub Actions failed on the PR with `ModuleNotFoundError: No module named 'app'` at `tests/platform/conftest.py`. Reproduced locally with `.venv\Scripts\pytest -m platform`: the console script does not put the repo root on `sys.path` (`python -m pytest` does, which is why local runs and the earlier clean-clone check passed). Added `test_pytest_console_script_can_import_project_packages`. |
-| 🟢 **GREEN** | Added `pythonpath = ["."]` to `[tool.pytest.ini_options]` in `pyproject.toml`. Bare `pytest -m platform` now passes: **122 passed**, coverage 100 %. |
+| 🔴 **RED** | GitHub Actions failed on the PR with ``ModuleNotFoundError: No module named 'app'`` at ``tests/platform/conftest.py``. Reproduced locally with ``.venv\Scripts\pytest -m platform``: the console script does not put the repo root on ``sys.path`` (``python -m pytest`` does, which is why local runs and the earlier clean-clone check passed). Added ``test_pytest_console_script_can_import_project_packages``. |
+| 🟢 **GREEN** | Added ``pythonpath = ["."]`` to ``[tool.pytest.ini_options]`` in ``pyproject.toml``. Bare ``pytest -m platform`` now passes: **122 passed**, coverage 100 %. |
 | 🔵 **REFACTOR** | None needed; the regression test documents why the setting exists. |
-> Trung and Trang: add your own cycles below, under your name (>= 3 per phase owner).
 
-## Phase 2 / 6 — Trung
-_(to be filled)_
+> Trang: add your own cycles below (>= 4 cycles across Phases 3, 2B, 5, 6B, 7B).
 
-## Phase 3 / 5 / 7B — Trang
+## Phases 3 / 2B / 5 / 6B / 7B — Tran Thi Huyen Trang
 _(to be filled)_

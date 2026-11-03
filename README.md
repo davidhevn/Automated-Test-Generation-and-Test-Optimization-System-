@@ -8,7 +8,7 @@
 ## 1. Overview
 
 **AutoTestOpt** automatically generates and optimizes software tests. It is evaluated on a purpose-built
-**System Under Test (SUT) — OrderBooker**, a small e-commerce application with **20 seeded faults (F-01 … F-20)**.
+**System Under Test (SUT) — OrderBooker**, a modular e-commerce application with **20 seeded faults (F-01 … F-20)**.
 
 Core capabilities (Topic 5 requirements):
 
@@ -21,33 +21,34 @@ Core capabilities (Topic 5 requirements):
 | 5 | Test prioritization | Risk score from defect history + Git churn; quality measured by **APFD** |
 | 6 | Coverage & reporting | Line & branch coverage (`coverage.py`), before/after charts, HTML/Markdown test report |
 
-## 2. Team
+## 2. Team (Group 5)
 
-| Member | Student ID | Role |
+| Member | Student ID | Role & Assigned Phases |
 | :--- | :--- | :--- |
-| Nguyen Dai Hoang | DTC235210024 | Tech Lead / Platform & Integration (Phase 1, 4, 7A, 8) |
-| Nguyen Thanh Trung | DTC235210057 | SUT & Experiment Engineer (Phase 2, 6) |
-| Tran Thi Huyen Trang | DTC235340026 | Test Generation & UI Engineer (Phase 3, 5, 7B) |
+| **Nguyen Dai Hoang** | DTC235210024 | Tech Lead / Platform, SUT Core, AI-HITL, Risk TCP & DevOps (Phases 1, 2A, 4, 6A, 7A, 8, 9) |
+| **Tran Thi Huyen Trang** | DTC235340026 | Test Generation, SUT Web/Baseline QA, Playwright E2E & Web Workbench (Phases 3, 2B, 5, 6B, 7B, 9) |
 
-## 3. Project Plan
+## 3. Project Plan & Roadmap
 
 Shared interfaces between phases are frozen in **[docs/CONTRACTS.md](docs/CONTRACTS.md)**; progress is tracked in **[docs/PROGRESS.md](docs/PROGRESS.md)**.
 
 The full, detailed implementation plan (phases, owners, contracts between phases, definition of done,
-schedule, risks) is in **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)**.
+16-day roadmap, risks) is in **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)**.
 
-| Phase | Name | Owner | Status |
-| :-: | :--- | :--- | :-: |
-| 1 | Project foundation, infrastructure, contracts | Hoang | ✅ Done (in review) |
-| 2 | SUT OrderBooker + 20 seeded faults + baseline tests | Trung | ⏳ Planned |
-| 3 | EP / BVA / Decision Table engine + spec parser | Trang | ⏳ Planned |
-| 4 | AI synthesizer + AST guard + HITL | Hoang | ⏳ Planned |
-| 5 | Playwright E2E (3 workflows) | Trang | ⏳ Planned |
-| 6 | Risk-based TCP + Git churn + coverage + APFD experiment | Trung | ⏳ Planned |
-| 7A | Backend REST API + WebSocket | Hoang | ⏳ Planned |
-| 7B | Web Workbench UI | Trang | ⏳ Planned |
-| 8 | CI/CD, Docker, packaging | Hoang | ⏳ Planned |
-| 9 | Measure real results & update final report | All | ⏳ Planned |
+| Phase | Name | Owner | Reviewer | Status |
+| :-: | :--- | :--- | :--- | :-: |
+| 1 | Project foundation, infrastructure, contracts & CI | Hoang | Trang | ✅ Merged (v0.1.0) |
+| 2A | SUT OrderBooker Core (5 Python modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ Planned |
+| 3 | EP / 6-point BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ Planned |
+| 4 | AI synthesizer + AST guard + HITL review service | Hoang | Trang | ⏳ Planned |
+| 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ⏳ Planned |
+| 5 | Playwright E2E (3 workflows) + workflow generator | Trang | Hoang | ⏳ Planned |
+| 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ Planned |
+| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ Planned |
+| 7A | Backend REST API + WebSocket live progress | Hoang | Trang | ⏳ Planned |
+| 7B | Web Workbench SPA UI + HITL diff review editor | Trang | Hoang | ⏳ Planned |
+| 8 | CI/CD expansion, Docker packaging & release `v1.0.0` | Hoang | Trang | ⏳ Planned |
+| 9 | Measure real experimental results & update final report / slides | Hoang & Trang | Cross-review | ⏳ Planned |
 
 ## 4. Planned Architecture
 
@@ -81,7 +82,7 @@ uvicorn app.main:app --reload      # http://127.0.0.1:8000/docs
 
 ## 6. Contribution Workflow
 
-- Feature-branch + Pull Request; **no direct pushes to `main`**; at least one reviewer; CI must pass.
+- Feature-branch + Pull Request; **no direct pushes to `main`**; peer review (`Hoang ↔ Trang`); CI must pass.
 - Branch names: `feat/<phase>-<short-name>`; commits follow **Conventional Commits** (`feat:`, `fix:`, `test:`, `docs:`, `ci:` …).
 - Follow TDD (Red → Green → Refactor) and log cycles in `docs/TDD_LOG.md`.
 - Details: see [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md), section 3.

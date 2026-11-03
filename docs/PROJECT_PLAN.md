@@ -1,16 +1,15 @@
-# KẾ HOẠCH TRIỂN KHAI DỰ ÁN AutoTestOpt — GROUP 5 / TOPIC 5
+# KẾ HOẠCH TRIỂN KHAI DỰ ÁN AutoTestOpt — GROUP 5 / TOPIC 5 (CẬP NHẬT 2 THÀNH VIÊN)
 
 **Đề tài:** Automated Test Generation and Test Optimization System
 **Môn:** Software Engineering — GV: PhD. Nguyen Thanh Hai (ICTU)
 **Tài liệu tham chiếu bắt buộc:** `Group5_Topic5_Final_Project_Report.docx` (Chương 2–6) và `1_Project_Requirements.docx` (mục Topic 5)
 
-| Thành viên | MSSV | Vai trò chính |
+| Thành viên | MSSV | Vai trò chính & Các Phase phụ trách |
 | :--- | :--- | :--- |
-| **Nguyen Dai Hoang** | DTC235210024 | Tech Lead / Platform & Integration (Phase 1, 4, 7A, 8) |
-| **Nguyen Thanh Trung** | DTC235210057 | SUT & Experiment Engineer (Phase 2, 6) |
-| **Tran Thi Huyen Trang** | DTC235340026 | Test Generation & UI Engineer (Phase 3, 5, 7B) |
+| **Nguyen Dai Hoang** | DTC235210024 | **Tech Lead / Platform, SUT Core, AI-HITL, Risk TCP & DevOps** (Phase 1, 2A, 4, 6A, 7A, 8) |
+| **Tran Thi Huyen Trang** | DTC235340026 | **Test Generation, SUT Web/Baseline QA, Playwright E2E & Web Workbench** (Phase 3, 2B, 5, 6B, 7B) |
 
-> **Quy tắc vàng:** Không ai code "ngoài hợp đồng". Mọi thứ giao tiếp giữa các phase (cấu trúc thư mục, signature hàm SUT, schema spec YAML, dataclass, REST API) đã được chốt ở **Mục 4** và sẽ được Hoàng đóng băng trong **Phase 1**. Muốn đổi hợp đồng → báo cả nhóm + sửa `docs/CONTRACTS.md` trong cùng 1 PR.
+> **Quy tắc vàng:** Không ai code "ngoài hợp đồng". Mọi giao tiếp giữa các phase (cấu trúc thư mục, signature hàm SUT, schema spec YAML, dataclass, REST API) đã được chốt ở **Mục 4** và đã được Hoàng đóng băng trong **Phase 1 (`docs/CONTRACTS.md`)**. Muốn đổi hợp đồng → hai thành viên thống nhất + sửa `docs/CONTRACTS.md` trong cùng 1 PR.
 
 ---
 
@@ -25,35 +24,46 @@
 
 ---
 
-## 2. Bảng phân công tổng thể
+## 2. Bảng phân công tổng thể & Lộ trình (Roadmap 2 thành viên)
 
-| Phase | Tên | Owner | Reviewer (duyệt PR) | Độ lớn | Phụ thuộc |
+Do nhóm hiện có **2 thành viên (Hoàng & Trang)**, toàn bộ khối lượng công việc được chia đều **50% – 50%** theo ranh giới kiến trúc rõ ràng, và **review chéo 1-1** (`Hoang ↔ Trang`):
+
+| Phase | Tên gói công việc | Owner | Reviewer (duyệt PR) | Độ lớn | Phụ thuộc |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **1** | Khung dự án, hạ tầng, hợp đồng giao tiếp | **Hoàng** | Trung | S | — |
-| **2** | SUT OrderBooker + 20 seeded faults + baseline test | **Trung** | Trang | L | P1 |
-| **3** | Engine sinh test EP / BVA / Decision Table + Spec parser | **Trang** | Hoàng | M | P1 |
-| **4** | AI Synthesizer + AST Guard + HITL | **Hoàng** | Trung | M | P1 |
-| **5** | Playwright E2E (3 workflow) + sinh E2E từ spec | **Trang** | Hoàng | M | P2 (web UI của SUT) |
-| **6** | Risk-based TCP + Git churn + Coverage + Experiment APFD | **Trung** | Trang | L | P2, P3 (P4, P5 cho dữ liệu đầy đủ) |
-| **7A** | Backend REST API + WebSocket | **Hoàng** | Trung | M | P3, P4, P6 (dùng mock trước) |
-| **7B** | Web Workbench (UI + HITL diff editor + Chart.js) | **Trang** | Hoàng | L | 7A (dùng mock API trước) |
-| **8** | CI/CD, Docker, README, đóng gói | **Hoàng** | Trung | M | tất cả |
-| **9** | Đo số liệu thật & cập nhật báo cáo `.docx` | **Cả 3** | chéo | M | tất cả |
+| **1** | Khung dự án, hạ tầng, DB, hợp đồng giao tiếp (`CONTRACTS.md`) & CI cơ bản | **Hoàng** | Trang | S | — *(Đã xong ✅)* |
+| **2A** | SUT OrderBooker Core (5 module nghiệp vụ Python) + 20 lỗi cài sẵn (`F-01..F-20`) | **Hoàng** | Trang | M | P1 |
+| **3** | Spec Parser (`YAML` + `AST`) + Engine sinh test hộp đen EP / 6-point BVA / Decision Table | **Trang** | Hoàng | M | P1 |
+| **4** | AI Synthesizer (`MockProvider` + `GeminiProvider`) + AST Guard + HITL Review Service | **Hoàng** | Trang | M | P1 |
+| **2B** | SUT Web Storefront (`server.py` + `web_ui/` gắn `data-testid`) + 18 test cơ sở (`baseline_manual`) | **Trang** | Hoàng | M | P2A |
+| **5** | Playwright E2E (3 workflow: Login, Cart/Coupon/Checkout, Admin Refund) + `playwright_gen.py` | **Trang** | Hoàng | M | P2B |
+| **6A** | Risk-based TCP (`git_churn.py`, `risk_prioritizer.py`) + `coverage_analyzer.py` + `run_experiment.py` (APFD) | **Hoàng** | Trang | M | P2A, P3, P4 |
+| **6B** | Bộ xuất báo cáo HTML/Markdown & vẽ biểu đồ Coverage / APFD (`report_exporter.py`) | **Trang** | Hoàng | S | P6A |
+| **7A** | Backend FastAPI REST API + WebSocket tiến độ chạy test thời gian thực | **Hoàng** | Trang | M | P3, P4, P6A |
+| **7B** | Giao diện Web Workbench SPA (`app/web/`: Dashboard, Spec Upload, HITL Diff Editor, Chart.js) | **Trang** | Hoàng | M | P7A (dùng mock trước) |
+| **8** | Mở rộng CI/CD GitHub Actions, `Dockerfile`, `docker-compose.yml`, đóng gói `v1.0.0` | **Hoàng** | Trang | S | Tất cả |
+| **9** | Đo số liệu thực nghiệm thật & cập nhật Báo cáo `.docx` + Slide thuyết trình | **Hoàng & Trang** | Chéo | M | Tất cả |
 
-**Khối lượng:** Hoàng = P1 + P4 + P7A + P8 · Trung = P2 + P6 · Trang = P3 + P5 + P7B. P9 chia theo chương (xem Mục 6).
+**Tổng hợp khối lượng:**
+- **Hoàng:** P1 *(xong)* + P2A + P4 + P6A + P7A + P8 (+ 1/2 P9).
+- **Trang:** P3 + P2B + P5 + P6B + P7B (+ 1/2 P9).
 
-### Lịch đề xuất (tính theo ngày làm việc kể từ ngày bắt đầu)
+### Lộ trình thực hiện theo ngày (Roadmap 16 ngày)
 
-| Ngày | Hoàng | Trung | Trang |
-| :---: | :--- | :--- | :--- |
-| 1–2 | **PHASE 1** (chặn cả nhóm — ưu tiên số 1) | Đọc report Ch.2–3 + `docs/CONTRACTS.md` (draft) | Đọc report Ch.2–3 + nghiên cứu EP/BVA/DT |
-| 3–7 | **PHASE 4** AI + HITL | **PHASE 2** SUT + faults | **PHASE 3** EP/BVA/DT |
-| 8–10 | **PHASE 7A** REST API | **PHASE 6** (bắt đầu: churn, coverage) | **PHASE 5** Playwright |
-| 11–13 | **PHASE 8** CI/Docker (song song) | **PHASE 6** (experiment, APFD) | **PHASE 7B** Web UI |
-| 14 | Tích hợp end-to-end, fix bug chéo | Tích hợp | Tích hợp |
-| 15–16 | **PHASE 9** cập nhật report | **PHASE 9** | **PHASE 9** |
+| Ngày | Hoàng (Tech Lead / Backend / SUT Core / AI / TCP) | Trang (Test Gen / SUT Web / Playwright / Workbench UI) |
+| :---: | :--- | :--- |
+| **1–2** | ✅ **PHASE 1** (Đã hoàn thành trên nhánh `feat/p1-project-foundation`, 122 tests pass, CI xanh) | Review PR #1 của Phase 1, clone repo về máy, chạy thử `pytest -m platform` và đọc `docs/CONTRACTS.md` |
+| **3–5** | **PHASE 2A:** Code 5 module Python của `sut_orderbooker` + gắn đủ 20 lỗi `F-01..F-20` | **PHASE 3:** Code `spec_parser.py` + `combinatorial_gen.py` (EP, 6-point BVA, Decision Table) + `write_pytest_file` |
+| **6–7** | **PHASE 4:** Code `ai_synthesizer.py` (`MockProvider` + `GeminiProvider`, AST Guard, HITL Service) | **PHASE 2B:** Dựng `sut_orderbooker/server.py` + `web_ui/` (5 trang có `data-testid`) + viết 18 test `baseline_manual` |
+| **8–10** | **PHASE 6A:** Code `git_churn.py`, `risk_prioritizer.py` (công thức $R(t)$ & APFD), `coverage_analyzer.py`, `run_experiment.py` | **PHASE 5:** Code Page Objects + 3 workflow Playwright (`WF-01..03`) + `playwright_gen.py` từ `specs/workflows.yaml` |
+| **11–12** | **PHASE 7A:** Nối toàn bộ REST API (`app/api/routes_*.py`) + WebSocket tiến độ thực thi | **PHASE 6B:** Code `report_exporter.py` (xuất HTML/Markdown report + vẽ biểu đồ Matplotlib Figure 9) |
+| **13–14** | **PHASE 8:** Mở rộng `.github/workflows/autotestopt-ci.yml`, viết `Dockerfile` + `docker-compose.yml` | **PHASE 7B:** Dựng giao diện Web Workbench (`app/web/index.html`, `app.js`, `styles.css` + Chart.js + HITL Diff Editor) |
+| **15–16** | **PHASE 9:** Tích hợp end-to-end, chạy `run_experiment.py`, cập nhật Ch.3, 4, 6, Appendix B, C & Slide | **PHASE 9:** Kiểm thử E2E trên UI Workbench, cập nhật Ch.1, 2, 5, 7, Appendix A, D & Slide |
 
-> Ngày 3 là mốc quan trọng: Phase 1 phải **merge xong vào `main` và tag `v0.1.0`** thì Trung và Trang mới bắt đầu code được.
+> **Mốc đồng bộ quan trọng:**
+> - **Cuối Ngày 2:** Merge PR #1 vào `main` và gắn tag `v0.1.0`.
+> - **Cuối Ngày 7:** Hoàn thành P2A, P2B, P3, P4 → gắn tag `v0.5.0`.
+> - **Cuối Ngày 12:** Hoàn thành P5, P6A, P6B, P7A → gắn tag `v0.9.0`.
+> - **Cuối Ngày 16:** Hoàn thành P7B, P8, P9 → gắn tag `v1.0.0`.
 
 ---
 
@@ -61,11 +71,11 @@
 
 ### 3.1 Git workflow (Feature-Branch + Pull Request — Topic 4)
 - Nhánh `main` luôn **xanh** (CI pass). **Cấm push trực tiếp lên `main`.**
-- Đặt tên nhánh: `feat/<phase>-<mô-tả-ngắn>`, ví dụ `feat/p2-sut-pricing-engine`, `fix/p3-bva-off-by-one`.
+- Đặt tên nhánh: `feat/<phase>-<mô-tả-ngắn>`, ví dụ `feat/p2a-sut-core-modules`, `feat/p3-combinatorial-engine`.
 - **Commit theo Conventional Commits** + gắn issue: `feat(bva): implement 6-point boundary generator [#12]`
   Loại: `feat`, `fix`, `test`, `refactor`, `docs`, `ci`, `chore`.
-- Mỗi PR: ≤ ~400 dòng thay đổi nếu có thể; có mô tả, checklist DoD của phase; **ít nhất 1 người khác duyệt** (theo cột Reviewer) và CI xanh mới được merge (Squash and merge).
-- Tag baseline: `v0.1.0` (sau P1) · `v0.5.0` (sau P2–P4) · `v0.9.0` (sau P5–P7) · `v1.0.0` (sau P8–P9).
+- Mỗi PR: ≤ ~400 dòng thay đổi nếu có thể; có mô tả, checklist DoD của phase; **thành viên còn lại review duyệt** (`Hoang ↔ Trang`) và CI xanh mới được merge (Squash and merge).
+- Tag baseline: `v0.1.0` (sau P1) · `v0.5.0` (sau P2–P4) · `v0.9.0` (sau P5–P7A) · `v1.0.0` (sau P7B–P9).
 - Mỗi người **tự tạo GitHub Issue** cho từng đầu việc trong phase của mình (label `phase-N`) và đóng bằng PR.
 
 ### 3.2 Môi trường & code style
@@ -77,20 +87,20 @@
 
 ### 3.3 Quy ước test
 - Marker pytest: `@pytest.mark.platform` (test của AutoTestOpt), `unit` (test SUT), `e2e` (Playwright), `generated` (test do tool sinh ra).
-- Quy tắc **TDD (Red → Green → Refactor)**: viết test lỗi trước, rồi mới code. Mỗi người **ghi lại ≥ 3 chu kỳ TDD** (test name, thay đổi code, refactor) vào `docs/TDD_LOG.md` — dùng làm bằng chứng cho báo cáo Bảng 12.
+- Quy tắc **TDD (Red → Green → Refactor)**: viết test lỗi trước, rồi mới code. Mỗi người **ghi lại ≥ 4 chu kỳ TDD** (test name, thay đổi code, refactor) vào `docs/TDD_LOG.md` — dùng làm bằng chứng cho báo cáo Bảng 12.
 - Tên test: `test_<thành_phần>_<hành_vi>_<điều_kiện>`.
 - Coverage nội bộ của platform (`app/`) mục tiêu ≥ 85% line.
 
 ### 3.4 Họp & giao tiếp
-- Daily stand-up 10 phút (chat nhóm): *Hôm qua làm gì – Hôm nay làm gì – Vướng gì*.
+- Daily sync 10 phút giữa Hoàng & Trang: *Hôm qua làm gì – Hôm nay làm gì – Vướng gì*.
 - Cuối mỗi phase: demo 5 phút + cập nhật `docs/PROGRESS.md` (✅/🔄/⛔).
-- Vướng quá 2 giờ → báo ngay, không chờ tới stand-up.
+- Vướng quá 2 giờ → nhắn trao đổi ngay để cùng gỡ.
 
 ---
 
 ## 4. HỢP ĐỒNG GIAO TIẾP GIỮA CÁC PHASE (Contracts)
 
-> Phần này là "nguồn sự thật". Hoàng sẽ chép nguyên văn vào `docs/CONTRACTS.md` ở Phase 1.
+> Phần này là "nguồn sự thật" đã được đóng băng trong `docs/CONTRACTS.md` ở Phase 1.
 
 ### 4.1 Cấu trúc thư mục chuẩn
 
@@ -100,39 +110,39 @@ autotestopt-system/
 │   ├── main.py · config.py · db.py
 │   ├── models/entities.py
 │   ├── engine/
-│   │   ├── interfaces.py          # dataclass + Protocol dùng chung (P1)
-│   │   ├── spec_parser.py         # P3
-│   │   ├── combinatorial_gen.py   # P3
-│   │   ├── ai_synthesizer.py      # P4
-│   │   ├── playwright_gen.py      # P5
-│   │   ├── git_churn.py           # P6
-│   │   ├── risk_prioritizer.py    # P6
-│   │   ├── coverage_analyzer.py   # P6
-│   │   └── report_exporter.py     # P6
-│   ├── api/ routes_spec.py · routes_generation.py · routes_review.py · routes_execution.py   # P7A
-│   └── web/ index.html · app.js · styles.css                                                 # P7B
-├── sut_orderbooker/               # P2
+│   │   ├── interfaces.py          # dataclass + Protocol dùng chung (P1 - Hoàng)
+│   │   ├── spec_parser.py         # P3 - Trang
+│   │   ├── combinatorial_gen.py   # P3 - Trang
+│   │   ├── ai_synthesizer.py      # P4 - Hoàng
+│   │   ├── playwright_gen.py      # P5 - Trang
+│   │   ├── git_churn.py           # P6A - Hoàng
+│   │   ├── risk_prioritizer.py    # P6A - Hoàng
+│   │   ├── coverage_analyzer.py   # P6A - Hoàng
+│   │   └── report_exporter.py     # P6B - Trang
+│   ├── api/ routes_spec.py · routes_generation.py · routes_review.py · routes_execution.py   # P7A - Hoàng
+│   └── web/ index.html · app.js · styles.css                                                 # P7B - Trang
+├── sut_orderbooker/               # P2A (Hoàng: 5 module + faults) & P2B (Trang: server + web_ui)
 │   ├── pricing_engine.py · inventory_service.py · checkout_controller.py
-│   ├── auth_service.py · refund_service.py · faults.py · server.py · web_ui/
+│   ├── auth_service.py · refund_service.py · errors.py · faults.py · server.py · web_ui/
 ├── specs/ pricing.spec.yaml · inventory.spec.yaml · workflows.yaml
 ├── tests/ platform/ · baseline_manual/ · generated_unit/ · e2e_playwright/{pages/}
 ├── experiments/ run_experiment.py
-├── docs/ CONTRACTS.md · TDD_LOG.md · PROGRESS.md
+├── docs/ PROJECT_PLAN.md · CONTRACTS.md · TDD_LOG.md · PROGRESS.md
 ├── .github/ workflows/autotestopt-ci.yml · PULL_REQUEST_TEMPLATE.md
 └── Dockerfile · docker-compose.yml · pyproject.toml · requirements.txt · requirements-dev.txt · .env.example · README.md
 ```
 
-### 4.2 Dataclass & interface dùng chung — `app/engine/interfaces.py` (Hoàng viết ở P1)
+### 4.2 Dataclass & interface dùng chung — `app/engine/interfaces.py` (Hoàng đã viết ở P1)
 
 ```python
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Protocol
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Protocol, runtime_checkable
 
-class Technique(str, Enum):
+class Technique(StrEnum):
     EP = "EP"; BVA = "BVA"; DT = "DT"; AI = "AI"; UI = "UI"
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     NOT_REQUIRED = "NOT_REQUIRED"     # test sinh bằng thuật toán tất định (EP/BVA/DT)
     PENDING_REVIEW = "PENDING_REVIEW" # test do AI sinh, chờ người duyệt
     APPROVED = "APPROVED"
@@ -150,6 +160,10 @@ class GeneratedTest:
     code: str | None = None      # nguồn pytest (bắt buộc với technique=AI)
     review_status: ReviewStatus = ReviewStatus.NOT_REQUIRED
 
+class ReviewRequiredError(Exception):
+    """Raised when an AI-generated test that is not APPROVED is about to be written/run."""
+
+@runtime_checkable
 class LLMProvider(Protocol):
     def generate_tests(self, prompt: str) -> str: ...   # trả về mã pytest dạng text
 ```
@@ -170,14 +184,14 @@ functions:
       - {name: tier,          type: enum, values: [STANDARD, SILVER, GOLD]}
       - {name: coupon,        type: enum, values: [NONE, WELCOME10, VIP20]}
       - {name: is_flash_sale, type: bool}
-    decision_table:          # → Decision Table (có thể sinh tự động bằng tích Descartes + expected)
+    decision_table:          # → Decision Table (18 rule 3×3×2)
       conditions: [tier, coupon, is_flash_sale]
       rules:
         - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
         # ... đủ 18 rule (3×3×2)
 ```
 
-### 4.4 SUT OrderBooker — API công khai (Trung hiện thực ở P2, Trang dùng ngay để sinh test)
+### 4.4 SUT OrderBooker — API công khai (Hoàng hiện thực ở P2A, Trang dùng ngay cho P3 & P2B)
 
 | Module | Hàm / Lớp | Quy tắc nghiệp vụ |
 | :--- | :--- | :--- |
@@ -192,13 +206,13 @@ functions:
 | `auth_service` | `AuthService.login(email, password)`, `register(email, password)` | Khóa tài khoản **ở lần sai thứ 5**; email không phân biệt hoa/thường |
 | `refund_service` | `RefundService.refund(order_id, amount, admin_id)` | Chỉ trong **30 ngày** (ngày 30 vẫn hợp lệ); refund ≤ số tiền đã trả; ghi audit log có `admin_id` |
 
-> Trung được phép tinh chỉnh chi tiết nhưng **phải cập nhật bảng này + `specs/*.yaml` + báo Trang** trong cùng PR.
+> Nếu cần tinh chỉnh chi tiết, Hoàng phải cập nhật bảng này + `specs/*.yaml` + báo Trang trong cùng PR.
 
-### 4.5 Fault injection — `sut_orderbooker/faults.py` (Trung)
+### 4.5 Fault injection — `sut_orderbooker/faults.py` (Hoàng đã tạo switchboard ở P1, gắn 20 lỗi ở P2A)
 ```python
 def is_active(fault_id: str) -> bool:   # đọc env FAULTS="F01,F05,..." ; mặc định rỗng = bản đúng (golden)
 ```
-Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhánh `if faults.is_active("F01"):`** làm sai hành vi. Danh sách mô tả đầy đủ nằm trong report Appendix C — Trung bám đúng ID/mô tả để số liệu báo cáo khớp.
+Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhánh `if faults.is_active("F01"):`** làm sai hành vi.
 
 ### 4.6 Bảng dữ liệu (SQLite) — `app/models/entities.py`
 `RequirementSpec(id, name, format, content, created_at)` · `TestCase(id, spec_id, test_id, technique, target_module, target_function, code, expected_json, review_status, reviewer, reviewed_at)` · `TestRun(id, started_at, strategy, total, passed, failed)` · `TestResult(id, run_id, test_id, status, duration_ms)` · `DefectRecord(id, module, fault_id, severity, found_by_test)` · `CoverageReport(id, run_id, module, line_pct, branch_pct)`.
@@ -218,43 +232,21 @@ Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhá
 
 ---
 
-## 5. CHI TIẾT TỪNG PHASE
+## 5. CHI TIẾT TỪNG PHASE (CHO 2 THÀNH VIÊN: HOÀNG & TRANG)
 
 ---
 
-### PHASE 1 — Khung dự án, hạ tầng & hợp đồng giao tiếp
-**Owner:** Hoàng · **Reviewer:** Trung · **Thời gian:** Ngày 1–2 · **Nhánh:** `feat/p1-project-foundation`
-**Vì sao quan trọng:** Đây là phase **chặn** cả nhóm. Hoàn thành chất lượng ở đây giúp Trung & Trang code song song mà không dẫm chân nhau.
+### PHASE 1 — Khung dự án, hạ tầng & hợp đồng giao tiếp ✅ (ĐÃ XONG)
+**Owner:** Hoàng · **Reviewer:** Trang · **Thời gian:** Ngày 1–2 · **Nhánh:** `feat/p1-project-foundation`
 
-**Mục tiêu:** Repo chạy được từ con số 0 bằng 3 lệnh, có CI xanh, có đủ khung + hợp đồng để P2/P3/P4 bắt đầu ngay.
+- [x] Khởi tạo repo GitHub `davidhevn/Automated-Test-Generation-and-Test-Optimization-System-`, cấu hình `.gitignore`, `.gitattributes`.
+- [x] Tạo đầy đủ cây thư mục, `pyproject.toml`, `requirements.txt`, `requirements-dev.txt` (ghim `==`), `.env.example`.
+- [x] Hiện thực `app/config.py`, `app/db.py` (SQLite WAL), `app/models/entities.py` (6 bảng ORM + Pydantic schemas), `app/engine/interfaces.py`, `app/main.py` + 4 router trả 501.
+- [x] Tạo stub cho 5 module `sut_orderbooker/`, `errors.py`, `faults.py` và `specs/pricing.spec.yaml` (đủ 18 rule Decision Table).
+- [x] Viết 122 platform tests đạt **100% Line & Branch Coverage** trên `app/`, `ruff check .` = 0 lỗi, CI GitHub Actions xanh.
+- [ ] **Việc bàn giao cuối Phase 1:** Trang review PR #1 → merge vào `main` → gắn tag `v0.1.0`.
 
-**Nhiệm vụ (checklist):**
-
-- [ ] **1.1 Khởi tạo repo**
-  - Clone repo rỗng về máy, dùng repo GitHub đã có `davidhevn/Automated-Test-Generation-and-Test-Optimization-System-` và thêm Trung, Trang làm collaborator.
-  - Bật **branch protection cho `main`**: yêu cầu PR + 1 review + status check CI.
-  - Thêm `.gitignore` (Python, `.venv`, `.env`, `*.db`, `htmlcov`, `coverage.xml`, `.pytest_cache`, `node_modules`).
-- [ ] **1.2 Tạo cây thư mục** theo Mục 4.1 (mỗi package có `__init__.py`; file chưa làm để trống kèm docstring "Owner: Phase N").
-- [ ] **1.3 `pyproject.toml`**
-  - `[tool.pytest.ini_options]`: `testpaths`, `markers` (platform/unit/e2e/generated), `addopts = "-ra"`.
-  - `[tool.coverage.run]`: `branch = true`, `source = ["app", "sut_orderbooker"]`; `[tool.coverage.report]`: `show_missing = true`.
-  - `[tool.ruff]`: `line-length = 100`, `target-version = "py312"`, chọn rule `E,F,I,UP,B`.
-- [ ] **1.4 Dependencies**
-  - `requirements.txt`: `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings`, `SQLAlchemy`, `pyyaml`, `GitPython`, `google-genai`, `python-multipart`, `jinja2`, `numpy`, `matplotlib`, `playwright`.
-  - `requirements-dev.txt`: `-r requirements.txt`, `pytest`, `pytest-cov`, `pytest-asyncio`, `httpx`, `ruff`, `coverage`.
-  - Ghim phiên bản (`==`) sau khi cài thử thành công; chạy `playwright install chromium`.
-- [ ] **1.5 Cấu hình** — `.env.example` (`LLM_PROVIDER=mock`, `GEMINI_API_KEY=`, `GEMINI_MODEL=gemini-2.5-flash`, `DATABASE_URL=sqlite:///./autotestopt.db`, `FAULTS=`) và `app/config.py` dùng `pydantic-settings` (`Settings`, hàm `get_settings()` có cache).
-- [ ] **1.6 Database** — `app/db.py` (engine SQLite bật WAL qua event `connect`, `SessionLocal`, `get_session` dependency, `init_db()`), `app/models/entities.py` (6 bảng ở Mục 4.6 + schema Pydantic tương ứng).
-- [ ] **1.7 Interfaces** — `app/engine/interfaces.py` đúng Mục 4.2 (`Technique`, `ReviewStatus`, `GeneratedTest`, `LLMProvider`, `ReviewRequiredError`).
-- [ ] **1.8 FastAPI skeleton** — `app/main.py` với `GET /api/health` → `{"status":"ok","version":"0.1.0"}`; 4 router rỗng trong `app/api/` trả `501 Not Implemented` cho từng endpoint ở Mục 4.7 (để Trang làm UI/mock được ngay).
-- [ ] **1.9 Stub SUT** — tạo `sut_orderbooker/*.py` chỉ gồm **signature + docstring + `raise NotImplementedError`** đúng Mục 4.4, cùng `faults.py` hoàn chỉnh (hàm `is_active`) để Trung điền logic ở P2 và Trang import được từ P3.
-- [ ] **1.10 Spec mẫu** — `specs/pricing.spec.yaml` với đúng 2 hàm ví dụ (`validate_quantity`, `calculate_discount` đủ 18 rule) để Trang test parser ngay.
-- [ ] **1.11 Test khung (TDD)** — `tests/platform/`: `test_health.py` (TestClient), `test_config.py`, `test_db_roundtrip.py` (insert/select từng bảng, in-memory SQLite), `test_interfaces.py` (enum, dataclass mặc định). Viết test **trước**, ghi ≥ 3 chu kỳ vào `docs/TDD_LOG.md`.
-- [ ] **1.12 CI skeleton** — `.github/workflows/autotestopt-ci.yml`: checkout → setup Python 3.12 → `pip install -r requirements-dev.txt` → `ruff check .` → `pytest -m platform --cov=app --cov-branch`. (Phase 8 sẽ mở rộng thêm Playwright/Docker.)
-- [ ] **1.13 Tài liệu & quy trình** — `README.md` (mô tả, cách setup 3 lệnh, cách chạy server + test), `docs/CONTRACTS.md` (chép Mục 4), `docs/PROGRESS.md`, `CONTRIBUTING.md` (Mục 3), `.github/PULL_REQUEST_TEMPLATE.md` (checklist DoD), tạo labels `phase-1` … `phase-9`.
-- [ ] **1.14 Bàn giao** — mở PR → Trung review → merge → **tag `v0.1.0`** → nhắn nhóm kèm link repo, hướng dẫn clone + chạy `pytest -m platform` và `uvicorn app.main:app --reload`; giải đáp 15 phút nếu ai vướng setup.
-
-**Lệnh kiểm tra nhanh (Windows PowerShell):**
+**Lệnh kiểm tra nhanh cho Trang khi clone về máy (Windows PowerShell):**
 ```powershell
 git clone https://github.com/davidhevn/Automated-Test-Generation-and-Test-Optimization-System-.git
 cd Automated-Test-Generation-and-Test-Optimization-System-
@@ -265,166 +257,155 @@ ruff check . ; pytest -m platform --cov=app --cov-branch
 uvicorn app.main:app --reload     # mở http://127.0.0.1:8000/api/health và /docs
 ```
 
-**Definition of Done (Phase 1):**
-- [ ] Clone mới + 3 lệnh ở trên chạy **không lỗi** trên máy Trung và Trang.
-- [ ] `ruff check .` = 0 lỗi; `pytest -m platform` xanh; coverage `app/` ≥ 85%.
-- [ ] CI GitHub Actions xanh trên `main`; branch protection đã bật.
-- [ ] `/api/health` trả 200; `/docs` hiển thị đủ endpoint ở Mục 4.7 (trả 501).
-- [ ] `docs/CONTRACTS.md`, README, CONTRIBUTING, PR template đã có.
-- [ ] Đã merge PR, tag `v0.1.0`, thông báo nhóm.
+---
 
-**Sản phẩm bàn giao:** repo khung + hợp đồng; **Không** cần có logic nghiệp vụ.
+### PHASE 2A — SUT OrderBooker Core (5 Module Nghiệp Vụ + 20 Seeded Faults)
+**Owner:** Hoàng · **Reviewer:** Trang · **Ngày 3–5** · **Nhánh:** `feat/p2a-sut-core-modules`
+
+**Mục tiêu:** Hiện thực đầy đủ 5 module nghiệp vụ của hệ thống đích OrderBooker (bản golden đúng 100%) và gắn công tắc cho 20 lỗi cài sẵn `F-01..F-20`.
+
+**Nhiệm vụ:**
+- [ ] 2A.1 Hiện thực `pricing_engine.py` theo Mục 4.4 (golden, không lỗi).
+- [ ] 2A.2 `inventory_service.py` (kho in-memory + khóa luồng `threading.Lock`; reserve/release/restock; rollback).
+- [ ] 2A.3 `auth_service.py` (băm mật khẩu `hashlib`/`secrets`, đếm đăng nhập sai, khóa ở lần 5, session token).
+- [ ] 2A.4 `checkout_controller.py` (giỏ → đơn hàng, gọi `PaymentGateway` giả lập có thể timeout, chống thanh toán trùng bằng idempotency key).
+- [ ] 2A.5 `refund_service.py` (cửa sổ 30 ngày, refund ≤ đã trả, audit log có `admin_id`).
+- [ ] 2A.6 **Fault injection (`F-01..F-20`)**: gắn đủ 20 lỗi theo bảng Appendix C của report (mỗi lỗi bọc bằng `if faults.is_active("Fxx"):`). Viết `tests/platform/test_faults_registry.py` chứng minh mỗi fault làm thay đổi đúng hành vi mục tiêu.
+
+**DoD:** Bản golden chạy đúng toàn bộ quy tắc Mục 4.4; 20 fault đều kích hoạt độc lập qua biến môi trường `FAULTS`; `ruff check .` = 0 lỗi.
 
 ---
 
-### PHASE 2 — SUT OrderBooker + 20 seeded faults + baseline test
-**Owner:** Trung · **Reviewer:** Trang · **Ngày 3–7** · Nhánh: `feat/p2-sut-orderbooker`
+### PHASE 3 — Engine Sinh Test EP / BVA / Decision Table + Spec Parser
+**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 3–5** · **Nhánh:** `feat/p3-combinatorial-engine`
 
-**Mục tiêu:** Có hệ thống đích đúng nghiệp vụ (bản golden) và cơ chế bật từng lỗi để đo khả năng phát hiện lỗi; có 18 test thủ công làm mốc "trước tối ưu".
-
-**Nhiệm vụ:**
-- [ ] 2.1 Hiện thực `pricing_engine.py` theo Mục 4.4 (golden, không lỗi).
-- [ ] 2.2 `inventory_service.py` (kho in-memory + khóa luồng `threading.Lock`; reserve/release/restock; rollback).
-- [ ] 2.3 `auth_service.py` (băm mật khẩu `hashlib`/`secrets`, đếm đăng nhập sai, khóa ở lần 5, JWT/session token đơn giản).
-- [ ] 2.4 `checkout_controller.py` (giỏ → đơn hàng, gọi `PaymentGateway` giả lập có thể timeout, chống thanh toán trùng bằng idempotency key).
-- [ ] 2.5 `refund_service.py` (cửa sổ 30 ngày, refund ≤ đã trả, audit log).
-- [ ] 2.6 **Fault injection**: gắn đủ **F-01…F-20** theo bảng Appendix C của report (đúng module/mô tả). Mỗi lỗi bọc bằng `faults.is_active("Fxx")`. Viết `tests/platform/test_faults_registry.py` kiểm tra: bật từng fault thì hành vi **khác** golden ở đúng 1 chỗ; mặc định không bật fault nào.
-- [ ] 2.7 `server.py` + `web_ui/` (FastAPI + Jinja2): trang `/login`, `/products` (tìm kiếm), `/cart`, `/checkout`, `/admin/orders` (refund). **Gắn `data-testid` cho mọi phần tử tương tác** (Trang cần cho Playwright). Seed dữ liệu: vài sản phẩm, user thường, user GOLD, admin.
-- [ ] 2.8 `tests/baseline_manual/` — **đúng 18 test happy-path** (không dùng kỹ thuật EP/BVA/DT) → dùng đo coverage "trước". Chạy `pytest --cov=sut_orderbooker --cov-branch` và lưu số liệu vào `experiments/baseline_coverage.json`.
-- [ ] 2.9 Ghi ≥ 3 chu kỳ TDD vào `docs/TDD_LOG.md`.
-
-**DoD:** golden pass 18 baseline test; mỗi fault bật riêng làm ≥ 1 test (do P3/P4 sinh sau này) có thể phát hiện — kiểm bằng test registry; server UI chạy `uvicorn sut_orderbooker.server:app --port 8100` mở được 5 trang; `ruff` sạch; PR đã merge; tag `v0.5.0` chờ P3–P4.
-
----
-
-### PHASE 3 — Engine sinh test EP / BVA / Decision Table
-**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 3–7** · Nhánh: `feat/p3-combinatorial-engine`
-
-**Mục tiêu:** Từ spec YAML tự sinh test case + ghi thành file pytest chạy được trên SUT.
+**Mục tiêu:** Từ spec YAML tự sinh test case hộp đen (EP, 6-point BVA, Decision Table) + ghi thành file pytest chạy được trên SUT.
 
 **Nhiệm vụ:**
-- [ ] 3.1 `spec_parser.py`: `load_spec(path)->ModuleSpec` (validate bằng Pydantic: thiếu `min/max`, enum rỗng… → báo lỗi rõ ràng); `extract_signatures(py_file)->list[FunctionSignature]` bằng `ast` (tên, tham số, type hint, docstring, các điều kiện `if`).
+- [ ] 3.1 `spec_parser.py`: `load_spec(path)->ModuleSpec` (validate bằng Pydantic: thiếu `min/max`, enum rỗng… → báo lỗi rõ ràng); `extract_signatures(py_file)->list[FunctionSignature]` bằng `ast`.
 - [ ] 3.2 `combinatorial_gen.py` — `CombinatorialTestGenerator`:
-  - **EP:** 3 phân vùng/tham số số (dưới min, hợp lệ, trên max) + mỗi giá trị enum; chọn đại diện.
+  - **EP:** 3 phân vùng/tham số số (dưới min, hợp lệ, trên max) + mỗi giá trị enum.
   - **BVA 6 điểm:** `min-step, min, min+step, max-step, max, max+step`.
-  - **Decision Table:** tích Descartes các điều kiện, lấy `expect` từ rule trong spec; **phát hiện rule thiếu/trùng/mâu thuẫn** và báo lỗi.
+  - **Decision Table:** tích Descartes các điều kiện, lấy `expect` từ rule trong spec; phát hiện rule thiếu/trùng/mâu thuẫn.
   - Trả `list[GeneratedTest]` (Mục 4.2).
-- [ ] 3.3 `write_pytest_file(tests, out_path)` → sinh file `tests/generated_unit/test_<module>_ep_bva_dt.py` dùng `@pytest.mark.parametrize` + ids dễ đọc; trường hợp `expected={"raises": ...}` dùng `pytest.raises`; **từ chối test AI chưa APPROVED** (`ReviewRequiredError`).
-- [ ] 3.4 **Expected oracle:** lấy từ spec; test chạy trên **golden SUT phải pass 100%**.
-- [ ] 3.5 CLI nhỏ: `py -m app.engine.combinatorial_gen specs/pricing.spec.yaml --out tests/generated_unit/`.
-- [ ] 3.6 Test platform ≥ 20 test cho parser + generator (kể cả trường hợp biên: `min==max`, enum 1 phần tử, spec lỗi). TDD log ≥ 3 chu kỳ.
+- [ ] 3.3 `write_pytest_file(tests, out_path)` → sinh file `tests/generated_unit/test_<module>_ep_bva_dt.py` dùng `@pytest.mark.parametrize`; **từ chối test AI chưa APPROVED** (`ReviewRequiredError`).
+- [ ] 3.4 CLI nhỏ: `py -m app.engine.combinatorial_gen specs/pricing.spec.yaml --out tests/generated_unit/`.
+- [ ] 3.5 Viết ≥ 20 test platform cho parser + generator; ghi ≥ 2 chu kỳ TDD vào `docs/TDD_LOG.md`.
 
-**DoD:** sinh ≥ 40 test từ `pricing.spec.yaml` + `inventory/auth` spec; golden pass 100%; khi bật F-01/F-02 (biên số lượng) thì **có test fail** (phát hiện lỗi); coverage engine ≥ 85%; ruff sạch.
+**DoD:** Sinh ≥ 40 test từ `pricing.spec.yaml` + `inventory.spec.yaml`; chạy pass 100% trên golden SUT và bắt được lỗi khi bật `F-01`, `F-02`, `F-03`; coverage engine ≥ 85%; ruff sạch.
 
 ---
 
-### PHASE 4 — AI Synthesizer + AST Guard + HITL
-**Owner:** Hoàng · **Reviewer:** Trung · **Ngày 3–7** · Nhánh: `feat/p4-ai-synthesizer-hitl`
+### PHASE 4 — AI Synthesizer + AST Guard + HITL Review Service
+**Owner:** Hoàng · **Reviewer:** Trang · **Ngày 6–7** · **Nhánh:** `feat/p4-ai-synthesizer-hitl`
 
-**Mục tiêu:** Sinh unit test bằng LLM một cách **an toàn**, có kiểm tra tự động + **bắt buộc người duyệt**; chạy được **offline**.
+**Mục tiêu:** Sinh unit test bằng LLM an toàn, có kiểm tra AST tự động + **bắt buộc người duyệt (HITL)**; chạy được **offline** qua `MockProvider`.
 
 **Nhiệm vụ:**
-- [ ] 4.1 `LLMProvider` hiện thực: `MockProvider` (template tất định theo AST: sinh parametrize cho nhánh `if`, ngoại lệ, biên — **mặc định**, không cần mạng) và `GeminiProvider` (`google-genai`, model `gemini-2.5-flash`, timeout + retry 2 lần, đọc key từ `.env`). Chọn bằng `LLM_PROVIDER`.
-- [ ] 4.2 Prompt builder: từ chữ ký/AST/docstring/predicates của hàm (dùng `extract_signatures` của P3 — nếu chưa xong, tạm dùng `ast` trực tiếp) → prompt yêu cầu **chỉ trả mã pytest**, không giải thích.
-- [ ] 4.3 `AITestSynthesizer.validate_and_stage_candidate()`:
-  - `ast.parse` thành công, có `assert` hoặc `pytest.raises`;
-  - **blocklist** import/lệnh nguy hiểm: `os.system`, `subprocess`, `eval`, `exec`, `open(` ghi file, `socket`, `requests`…;
-  - dry-run trong subprocess có **timeout**;
-  - kết quả `review_status = PENDING_REVIEW`.
-- [ ] 4.4 **HITL service:** lưu `TestCase` vào DB; `approve(id, reviewer)`, `reject(id, reason)`, `edit(id, new_code, reviewer)` (sửa xong phải validate lại rồi mới APPROVED). Chỉ `APPROVED` mới được `write_pytest_file` ghi vào `tests/generated_unit/test_<module>_ai_hitl.py`.
-- [ ] 4.5 Test platform ≥ 15: syntax lỗi bị chặn, không assert bị chặn, import nguy hiểm bị chặn, **test AI chưa duyệt KHÔNG bao giờ được ghi/chạy**, edit→validate lại, Mock/Gemini chọn đúng provider (Gemini test bằng fake).
-- [ ] 4.6 Sinh thử ≥ 26 test AI cho `inventory_service`/`checkout_controller`, duyệt bằng tay, ghi tỷ lệ hợp lệ thô (raw) vs sau duyệt vào `experiments/ai_synthesis_stats.json` (dùng cho báo cáo Bảng 15).
+- [ ] 4.1 Hiện thực `LLMProvider`: `MockProvider` (mặc định, sinh parametrize tất định theo AST, không cần mạng) và `GeminiProvider` (`google-genai`, `gemini-2.5-flash`).
+- [ ] 4.2 Prompt builder từ AST/docstring/branch predicates của hàm SUT.
+- [ ] 4.3 `AITestSynthesizer.validate_and_stage_candidate()`: kiểm tra `ast.parse`, bắt buộc có `assert`/`pytest.raises`, chặn import nguy hiểm (`os.system`, `subprocess`, `eval`, `exec`, `socket`…), đặt `review_status = PENDING_REVIEW`.
+- [ ] 4.4 **HITL service:** lưu `TestCase` vào DB; `approve(id, reviewer)`, `reject(id, reason)`, `edit(id, new_code, reviewer)`. Chỉ `APPROVED` mới được ghi ra `tests/generated_unit/test_<module>_ai_hitl.py`.
+- [ ] 4.5 Viết ≥ 15 test platform kiểm chứng guard AST và ràng buộc HITL; sinh thử ≥ 26 test AI cho `inventory_service`/`checkout_controller` và lưu thống kê vào `experiments/ai_synthesis_stats.json`.
 
-**DoD:** chạy offline đầu-cuối: generate → PENDING → approve → file xuất hiện → pytest chạy được; ràng buộc HITL có test chứng minh; ruff sạch; không lộ API key.
+**DoD:** Luồng generate → PENDING_REVIEW → approve → ghi file → pytest chạy xanh hoạt động offline; test AI chưa duyệt bị chặn tuyệt đối; ruff sạch.
 
 ---
 
-### PHASE 5 — Playwright E2E (3 workflow)
-**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 8–10** · Nhánh: `feat/p5-playwright-e2e` · **Cần:** web UI SUT của Trung (P2.7)
+### PHASE 2B — SUT Web Storefront + 18 Baseline Manual Tests
+**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 6–7** · **Nhánh:** `feat/p2b-sut-web-and-baseline`
+
+**Mục tiêu:** Dựng giao diện web mini cho OrderBooker để phục vụ Playwright E2E và bộ 18 test thủ công làm mốc đo coverage "trước tối ưu".
 
 **Nhiệm vụ:**
-- [ ] 5.1 Page Objects trong `tests/e2e_playwright/pages/`: `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`, `AdminRefundPage` (chỉ dùng `data-testid`).
-- [ ] 5.2 `conftest.py`: fixture khởi động `sut_orderbooker.server` ở **cổng ngẫu nhiên** (subprocess/uvicorn thread), đợi `/health`, dọn dẹp; fixture `page` headless Chromium; reset dữ liệu giữa các test.
-- [ ] 5.3 **WF-01:** đăng nhập đúng → vào trang chủ; sai mật khẩu 5 lần liên tiếp → hiện banner "locked" **ở lần thứ 5** (kiểm cả lần 4 chưa khóa).
-- [ ] 5.4 **WF-02:** tìm sản phẩm → thêm vào giỏ (kiểm biên số lượng 1 và 100) → áp `VIP20` bằng user GOLD → kiểm tổng tiền/thuế/ship trên DOM → checkout → mã đơn hiển thị.
-- [ ] 5.5 **WF-03:** admin đăng nhập → mở đơn → refund → trạng thái `REFUNDED` + tồn kho tăng đúng.
-- [ ] 5.6 `playwright_gen.py` + `specs/workflows.yaml`: sinh test E2E từ mô tả step (`goto/fill/click/expect_text/expect_visible`) → file `test_generated_workflows.py`; có test platform cho generator.
-- [ ] 5.7 Ổn định: không `sleep` cứng, dùng auto-wait/`expect`; chạy 10 lần liên tiếp **0 flaky**; mỗi test có timeout; lỗi thì lưu screenshot/trace vào `test-artifacts/`.
+- [ ] 2B.1 Hiện thực `sut_orderbooker/server.py` + `sut_orderbooker/web_ui/` (FastAPI + Jinja2): 5 trang `/login`, `/products`, `/cart`, `/checkout`, `/admin/orders`. **Gắn `data-testid` cho mọi phần tử tương tác**. Seed sẵn sản phẩm, user STANDARD, user GOLD, tài khoản admin.
+- [ ] 2B.2 Viết **18 test happy-path** trong `tests/baseline_manual/` (chỉ kiểm tra luồng cơ bản, không dùng EP/BVA/DT) và lưu kết quả coverage ban đầu vào `experiments/baseline_coverage.json`.
 
-**DoD:** `pytest -m e2e` xanh trên golden, 3 workflow đều có assert nội dung; khi bật F-12/F-14/F-18 thì workflow tương ứng **fail**; tổng thời gian suite ≤ 30 giây; ruff sạch.
+**DoD:** Chạy `uvicorn sut_orderbooker.server:app --port 8100` mở được đủ 5 trang; 18 baseline test chạy pass trên golden SUT; ruff sạch.
 
 ---
 
-### PHASE 6 — Risk-based TCP + Git churn + Coverage + Experiment (APFD)
-**Owner:** Trung · **Reviewer:** Trang · **Ngày 8–13** · Nhánh: `feat/p6-prioritization-coverage`
+### PHASE 5 — Playwright E2E (3 Business Workflows) + Generator
+**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 8–10** · **Nhánh:** `feat/p5-playwright-e2e`
 
 **Nhiệm vụ:**
-- [ ] 6.1 `git_churn.py`: dùng `GitPython` tính churn (dòng thêm+sửa) của **5 commit gần nhất** theo module SUT, chuẩn hóa [0,1]; có fallback khi repo chưa đủ commit.
-- [ ] 6.2 **Lịch sử lỗi** (`DefectRecord`): nạp từ kết quả experiment/lần chạy trước; chuẩn hóa mật độ + mức độ nghiêm trọng về [0,1].
-- [ ] 6.3 `risk_prioritizer.py` — `RiskTestPrioritizer(alpha=0.4, beta=0.3, gamma=0.2, delta=0.1)`:
-  `R(t) = α·D_norm + β·C_norm + γ·F_recent + δ·U_cov`; `prioritize()`; `compute_apfd(first_fault_positions, n)` đúng công thức `1 − ΣTF/(n·m) + 1/(2n)`; baseline **Random** (seed cố định) và **Coverage-Greedy (additional)**.
-- [ ] 6.4 `coverage_analyzer.py`: chạy `pytest --cov=sut_orderbooker --cov-branch --cov-context=test`, parse `coverage.xml` → line/branch % theo module; hỗ trợ so sánh **before/after**; trích dòng đã phủ theo từng test (cho Greedy).
-- [ ] 6.5 `experiments/run_experiment.py`: với **mỗi fault F-xx**: bật riêng → chạy toàn bộ suite (baseline + generated + AI approved + e2e) → ghi ma trận fault×test (test nào bắt được) → tính APFD cho 4 chiến lược (`random`, `original`, `greedy`, `risk`) → xuất `experiments/results.json` (số fault bắt được, rank phát hiện đầu tiên từng fault, APFD, % suite để bắt 50%/100% lỗi).
-- [ ] 6.6 `report_exporter.py`: xuất **Test Report** HTML + Markdown theo mẫu (tóm tắt, kết quả, coverage trước/sau, APFD) và vẽ biểu đồ matplotlib tái tạo **Figure 9** từ số liệu thật (`experiments/figures/`).
-- [ ] 6.7 Test platform ≥ 20 (APFD với ví dụ tay tính được, score đơn điệu theo trọng số, churn fallback, parse coverage XML mẫu).
+- [ ] 5.1 Page Objects trong `tests/e2e_playwright/pages/`: `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`, `AdminRefundPage` (dùng `data-testid`).
+- [ ] 5.2 `conftest.py`: fixture tự khởi động `sut_orderbooker.server` ở cổng ngẫu nhiên, đợi `/health`, reset dữ liệu giữa các test.
+- [ ] 5.3 **WF-01:** Đăng nhập đúng + khóa tài khoản ở lần sai mật khẩu thứ 5 (kiểm tra lần 4 chưa khóa, lần 5 hiện banner locked — bắt fault `F-14`).
+- [ ] 5.4 **WF-02:** Tìm kiếm sản phẩm → thêm giỏ hàng (biên 1 và 100) → áp mã `VIP20` (user GOLD) → kiểm tra tổng tiền/thuế/ship → checkout thành công (bắt fault `F-12`).
+- [ ] 5.5 **WF-03:** Admin đăng nhập → hủy/hoàn tiền đơn hàng → trạng thái `REFUNDED` + tồn kho tăng lại trên UI (bắt fault `F-18`).
+- [ ] 5.6 `playwright_gen.py` + `specs/workflows.yaml`: sinh script E2E từ mô tả YAML.
 
-**DoD:** chạy 1 lệnh `py experiments/run_experiment.py` ra đủ JSON + biểu đồ + report; APFD của `risk` **> random**; mọi số liệu truy ngược được tới file kết quả; ruff sạch.
+**DoD:** `pytest -m e2e` xanh trên golden SUT trong ≤ 30 giây, chạy 5 lần liên tiếp 0 flaky; khi bật `F-12`, `F-14`, `F-18` thì workflow tương ứng fail; ruff sạch.
 
 ---
 
-### PHASE 7A — Backend REST API + WebSocket
-**Owner:** Hoàng · **Reviewer:** Trung · **Ngày 8–10** · Nhánh: `feat/p7a-rest-api`
+### PHASE 6A — Risk-Based TCP + Git Churn + Coverage Analyzer + APFD Experiment
+**Owner:** Hoàng · **Reviewer:** Trang · **Ngày 8–10** · **Nhánh:** `feat/p6a-risk-tcp-and-coverage`
 
-- [ ] 7A.1 Hiện thực đủ endpoint ở Mục 4.7, nối với engine của P3/P4/P6 (inject qua dependency); Pydantic request/response, mã lỗi chuẩn (400/404/409/422).
-- [ ] 7A.2 `POST /execute` chạy nền (`BackgroundTasks`/thread) + **WebSocket `/api/ws/runs/{run_id}`** đẩy tiến độ (`{"done": n, "total": m, "last_test": "...", "status": "..."}`).
-- [ ] 7A.3 Bảo vệ HITL ở tầng API: không có API nào cho phép chạy test AI chưa `APPROVED`.
-- [ ] 7A.4 Phục vụ static `app/web/` tại `/`; CORS cấu hình; OpenAPI tại `/docs`.
-- [ ] 7A.5 Test API bằng `httpx`/`TestClient` ≥ 25 test (happy path + lỗi + HITL + WebSocket).
-- [ ] **Giao Trang bản mock sớm:** ngày 4, đẩy `docs/api_examples.json` (mẫu response từng endpoint) để Trang dựng UI không phải chờ.
+**Nhiệm vụ:**
+- [ ] 6A.1 `git_churn.py`: dùng `GitPython` tính churn (dòng thêm+sửa) của 5 commit gần nhất theo module SUT, chuẩn hóa [0,1].
+- [ ] 6A.2 `risk_prioritizer.py` — `RiskTestPrioritizer(alpha=0.4, beta=0.3, gamma=0.2, delta=0.1)`: tính $R(t_i) = \alpha D_{norm} + \beta C_{norm} + \gamma F_{recent} + \delta U_{cov}$; hàm `compute_apfd(first_fault_positions, n)` và các chiến lược đối chứng (`random`, `original`, `greedy`, `risk`).
+- [ ] 6A.3 `coverage_analyzer.py`: chạy `pytest --cov=sut_orderbooker --cov-branch`, parse `coverage.xml` lấy Line & Branch coverage theo từng module trước và sau tối ưu.
+- [ ] 6A.4 `experiments/run_experiment.py`: bật lần lượt từng fault `F-01..F-20`, chạy toàn bộ suite, lập ma trận `fault × test`, tính APFD cho 4 chiến lược và xuất `experiments/results.json`.
 
-**DoD:** toàn bộ luồng generate → review → execute → coverage → report gọi được qua API; Swagger đầy đủ; ruff sạch.
-
-### PHASE 7B — Web Workbench (UI)
-**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 11–13** (có thể bắt đầu dựng khung bằng mock từ ngày 8) · Nhánh: `feat/p7b-web-workbench`
-
-- [ ] 7B.1 SPA thuần HTML/JS + Tailwind + Chart.js (không cần build step), bám **mockup Figure 7** của report.
-- [ ] 7B.2 Màn hình: **Dashboard** (số test, coverage, APFD), **Spec Upload**, **Generated Tests** (lọc theo EP/BVA/DT/AI/UI), **HITL Review** (xem code, **diff** trước/sau khi sửa, nút Approve/Reject/Edit), **Prioritized Queue** (điểm rủi ro từng test), **Execution** (thanh tiến độ qua WebSocket), **Coverage** (biểu đồ cột before/after line & branch), **Export Report**.
-- [ ] 7B.3 Xử lý trạng thái loading/lỗi/rỗng; responsive tối thiểu 1280px; có `data-testid` để test UI.
-- [ ] 7B.4 1 test Playwright cho chính Workbench (upload spec → generate → approve 1 test AI → thấy trong danh sách).
-
-**DoD:** demo trọn kịch bản 5 phút trên UI không cần dùng Swagger; ruff sạch (nếu có Python); ảnh chụp màn hình thật dùng thay Figure 7.
+**DoD:** `py experiments/run_experiment.py` xuất đầy đủ `experiments/results.json`; APFD của `risk` > `random`; ≥ 15 platform tests cho TCP & Coverage; ruff sạch.
 
 ---
 
-### PHASE 8 — CI/CD, Docker, đóng gói
-**Owner:** Hoàng · **Reviewer:** Trung · **Ngày 11–14** · Nhánh: `feat/p8-ci-docker`
+### PHASE 6B — Test Report Exporter & Matplotlib Charts
+**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 11–12** · **Nhánh:** `feat/p6b-report-exporter`
 
-- [ ] 8.1 Mở rộng `autotestopt-ci.yml` đúng Appendix B: `fetch-depth: 0` → Ruff → tính thứ tự TCP → pytest (unit + e2e) với `--cov --cov-branch` → upload `coverage.xml`, `htmlcov/`, `test-results.xml`, report HTML làm artifact.
-- [ ] 8.2 `Dockerfile` multi-stage (builder → runtime `python:3.12-slim`, cài Chromium bằng `playwright install --with-deps chromium`), `docker-compose.yml` (service `autotestopt` cổng 8000 + service `orderbooker` cổng 8100), healthcheck.
-- [ ] 8.3 README hoàn chỉnh (kiến trúc, setup, chạy demo, chạy experiment, troubleshooting) khớp **Appendix A**.
-- [ ] 8.4 Badge CI, tag `v1.0.0`, release notes.
-- [ ] 8.5 Nếu máy có Docker: build + chạy thử thật; nếu không: ghi rõ "chưa verify Docker" trong README.
+**Nhiệm vụ:**
+- [ ] 6B.1 Hiện thực `app/engine/report_exporter.py`: đọc dữ liệu từ `CoverageReport` / `experiments/results.json` và xuất **Test Optimization Report** ra định dạng **HTML** và **Markdown**.
+- [ ] 6B.2 Tự động vẽ biểu đồ so sánh Line & Branch Coverage Trước/Sau và đường cong phát hiện lỗi tích lũy APFD bằng `matplotlib` (lưu vào `experiments/figures/`).
 
-**DoD:** CI xanh trên `main`; clone sạch chạy theo README thành công; artifact coverage/report tải được từ CI.
+**DoD:** Xuất được file `.html` và `.md` có bảng tổng hợp + biểu đồ rõ nét; có platform tests kiểm tra nội dung báo cáo; ruff sạch.
 
 ---
 
-### PHASE 9 — Đo số liệu thật & cập nhật báo cáo `.docx`
-**Cả nhóm** · **Ngày 15–16** · Nhánh: `docs/p9-final-report`
+### PHASE 7A — Backend FastAPI REST API + WebSocket
+**Owner:** Hoàng · **Reviewer:** Trang · **Ngày 11–12** · **Nhánh:** `feat/p7a-rest-api`
 
-> ⚠️ Các con số trong bản report hiện tại (Line 51.4%→94.2%, Branch 39.2%→89.6%, APFD 0.892, 86 test, 86 commit, 18 PR, link GitHub…) là **số minh họa**. **Bắt buộc thay bằng số đo thật** từ `experiments/results.json`, `git log`, GitHub — không được nộp số không có nguồn.
+- [ ] 7A.1 Hiện thực toàn bộ 11 endpoint ở Mục 4.7 trong `app/api/routes_*.py`, kết nối với engine của P3, P4, P6A, P6B.
+- [ ] 7A.2 `POST /api/execute` hỗ trợ chạy suite + WebSocket `/api/ws/runs/{run_id}` đẩy tiến độ thời gian thực.
+- [ ] 7A.3 Bảo vệ HITL ở tầng API: chặn mọi yêu cầu thực thi test AI chưa `APPROVED`.
+- [ ] 7A.4 Viết ≥ 20 API tests bằng `TestClient`; xuất `docs/api_examples.json` cho Trang ráp UI.
 
-| Chương / mục | Người cập nhật | Nội dung cần sửa theo số thật |
+**DoD:** Toàn bộ luồng upload spec → generate → review → execute → coverage → report gọi thành công qua REST API; Swagger `/docs` đầy đủ; ruff sạch.
+
+---
+
+### PHASE 7B — Web Workbench UI (Frontend SPA)
+**Owner:** Trang · **Reviewer:** Hoàng · **Ngày 13–14** · **Nhánh:** `feat/p7b-web-workbench`
+
+- [ ] 7B.1 Xây dựng SPA thuần HTML5/JS + Tailwind CSS + Chart.js trong `app/web/` (`index.html`, `app.js`, `styles.css`), bám thiết kế **Figure 7**.
+- [ ] 7B.2 Đủ các khu vực: **Dashboard KPI** (Tổng test, Line/Branch Coverage, APFD), **Spec Upload & Test Generation** (EP/BVA/DT & AI), **HITL Code Review Editor** (xem code AI, sửa code, nút Approve / Reject), **Prioritized Queue** (bảng xếp hạng điểm rủi ro $R(t)$), **Coverage & APFD Charts** (Chart.js) và nút **Export Report**.
+- [ ] 7B.3 Viết 1 bài test Playwright kiểm tra luồng thao tác trên chính Web Workbench.
+
+**DoD:** Demo trực tiếp trọn vẹn kịch bản 5 phút trên trình duyệt tại `http://127.0.0.1:8000/`; giao diện đẹp, rõ ràng.
+
+---
+
+### PHASE 8 — CI/CD Hoàn Chỉnh, Docker & Đóng Gói Release
+**Owner:** Hoàng · **Reviewer:** Trang · **Ngày 13–14** · **Nhánh:** `feat/p8-ci-docker`
+
+- [ ] 8.1 Mở rộng `.github/workflows/autotestopt-ci.yml`: chạy Ruff + Platform tests + Prioritized SUT unit/Playwright tests + upload `coverage.xml` và báo cáo HTML làm artifact.
+- [ ] 8.2 Viết `Dockerfile` multi-stage (cài Playwright Chromium) và `docker-compose.yml` (service `autotestopt` cổng 8000 + `orderbooker` cổng 8100).
+- [ ] 8.3 Cập nhật `README.md` hoàn chỉnh khớp Appendix A.
+
+**DoD:** GitHub Actions CI xanh toàn trình; `README.md` và cấu hình Docker sẵn sàng cho buổi bảo vệ.
+
+---
+
+### PHASE 9 — Đo Số Liệu Thật & Cập Nhật Báo Cáo `.docx` + Slide
+**Owner:** Hoàng & Trang · **Ngày 15–16** · **Nhánh:** `docs/p9-final-report`
+
+| Chương / Phần | Người phụ trách | Nội dung cập nhật theo kết quả thực nghiệm thật |
 | :--- | :--- | :--- |
-| Ch.1–2, Appendix D | Trang | Phạm vi, yêu cầu; **khai báo AI tools đúng thực tế sử dụng** |
-| Ch.3 (thiết kế) | Hoàng | Khớp kiến trúc thực (nếu khác sơ đồ → vẽ lại) + ảnh chụp UI thật thay Figure 7 |
-| Ch.4 (kế hoạch, RACI, Git) | Hoàng | Phân công theo file này; số commit/PR/tag **lấy từ `git shortlog`/GitHub**; URL repo thật |
-| Ch.5 (cài đặt) | Trang + Hoàng | Cây thư mục, code excerpt **trích từ code thật**, phiên bản thư viện thật |
-| Ch.6 + Figure 9 + Bảng 13–16 | Trung | Coverage trước/sau, APFD, tỷ lệ AI hợp lệ, thời gian chạy — từ `results.json` |
-| Appendix B, C | Trung | YAML CI thật, bảng 20 fault với rank phát hiện thật |
-| Ch.7 + Tài liệu tham khảo | Cả nhóm | Kết luận khớp kết quả thật |
-
-Mỗi người sửa script build tương ứng rồi tạo lại `.docx`; Hoàng gộp, kiểm tra định dạng (Times New Roman 12, giãn dòng 1.3, đánh số trang) và nộp.
+| Ch.1, Ch.2, Ch.5, Appendix A & D | **Trang** | Yêu cầu, đặc tả Use Case, cây thư mục thực tế, ảnh chụp Web Workbench thật, khai báo AI tools |
+| Ch.3, Ch.4, Ch.6, Ch.7, Appendix B & C | **Hoàng** | Kiến trúc, bảng phân công 2 thành viên (Hoàng & Trang), thống kê Git thật, bảng Coverage/APFD và 20 lỗi từ `experiments/results.json` |
+| Slide thuyết trình (`.pptx`) | **Hoàng & Trang** | Chia đôi 16 slides (Hoàng: Slides 1–4, 10–11, 13–16; Trang: Slides 5–9, 12) |
 
 ---
 
@@ -435,32 +416,17 @@ Mỗi người sửa script build tương ứng rồi tạo lại `.docx`; Hoàn
 | 1 | ≥ 3 kỹ thuật EP/BVA/DT sinh tự động | 3 | File `tests/generated_unit/*_ep_bva_dt.py`, test platform |
 | 2 | Unit test AI + **người duyệt bắt buộc** | 4, 7A, 7B | Test chứng minh test chưa duyệt không chạy được; demo UI |
 | 3 | ≥ 3 workflow UI tự động (Playwright) | 5 | `pytest -m e2e` xanh, 0 flaky |
-| 4 | Ưu tiên test theo lịch sử lỗi/code change | 6 | APFD(risk) > APFD(random) trong `results.json` |
-| 5 | Line & Branch coverage + biểu đồ trước/sau | 6 | `coverage.xml`, Figure 9 từ số thật |
-| 6 | Test Report theo mẫu | 6, 7 | Export HTML/MD từ UI & API |
+| 4 | Ưu tiên test theo lịch sử lỗi/code change | 6A | APFD(risk) > APFD(random) trong `results.json` |
+| 5 | Line & Branch coverage + biểu đồ trước/sau | 6A, 6B | `coverage.xml`, Figure 9 từ số thật |
+| 6 | Test Report theo mẫu | 6B, 7B | Export HTML/MD từ UI & API |
 | 7 | Chạy lại được (README/Docker/CI) | 8 | Clone sạch chạy được; CI xanh |
 | 8 | Báo cáo khớp sản phẩm thật | 9 | Mọi số liệu truy ngược được tới file kết quả |
 
 ---
 
-## 7. Rủi ro & cách xử lý
+## 7. Việc cần làm NGAY (hôm nay)
 
-| Rủi ro | Xác suất | Giảm thiểu | Phụ trách |
-| :--- | :-: | :--- | :-: |
-| Phase 1 chậm → cả nhóm bị chặn | Trung bình | Chốt trong 2 ngày; ưu tiên khung + hợp đồng, bỏ phần "đẹp" sang P8 | Hoàng |
-| Hợp đồng SUT/spec đổi giữa chừng | Cao | Mọi thay đổi qua PR sửa `CONTRACTS.md` + báo nhóm | Cả nhóm |
-| Không có Gemini API key / hết quota | Cao | `MockProvider` làm mặc định; Gemini là tùy chọn | Hoàng |
-| Test Playwright flaky | Trung bình | Dùng `data-testid` + auto-wait, không sleep cứng, chạy 10 lần liên tiếp để kiểm | Trang |
-| APFD thực nghiệm không đẹp như report cũ | Cao | Chấp nhận số thật; chỉnh trọng số α,β,γ,δ hợp lý và ghi lại | Trung |
-| Merge conflict | Thấp | Mỗi người sở hữu thư mục riêng (Mục 4.1); rebase `main` mỗi ngày | Cả nhóm |
-| Không có Docker trên máy | Trung bình | Viết Dockerfile, ghi rõ trạng thái verify | Hoàng |
-
----
-
-## 8. Việc cần làm NGAY (hôm nay)
-
-1. **Hoàng:** bắt đầu Phase 1 — tạo repo GitHub, mời Trung & Trang, làm theo checklist 1.1 → 1.14.
-2. **Trung & Trang:** đọc kỹ **Mục 4 (Contracts)** và Chương 2–3 của report; ghi chú mọi điểm chưa rõ gửi Hoàng **trước khi Phase 1 đóng băng** (trong vòng 1 ngày).
-3. **Cả nhóm:** tạo tài khoản GitHub (nếu chưa), cài **Python 3.12, Git, VS Code**; chạy thử `py -3.12 --version` và `git --version`.
+1. **Hoàng:** Gửi file kế hoạch mới này cho **Trang**, mời Trang làm collaborator trên repo GitHub `davidhevn/Automated-Test-Generation-and-Test-Optimization-System-`, nhờ Trang review & merge PR #1 (`feat/p1-project-foundation`), gắn tag `v0.1.0`, rồi bắt đầu **Phase 2A** (code 5 module SUT OrderBooker + 20 lỗi).
+2. **Trang:** Clone repo về máy, chạy lệnh kiểm tra ở Phase 1, đọc kỹ **Mục 4 (Contracts)** và bắt đầu ngay **Phase 3** (`spec_parser.py` + `combinatorial_gen.py` sinh test EP / 6-point BVA / Decision Table).
 
 *— Hết —*
