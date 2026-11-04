@@ -4,7 +4,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 
 | Phase | Name | Owner | Reviewer | Status | Notes |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Merged PR #1 into `main`; tagged `v0.1.0` |
+| 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Merged PR #1 & PR #2 (2-member plan) into `main`; tagged `v0.1.0` |
 | 2A | SUT OrderBooker Core (5 modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ | Stubs + `faults.py` + `errors.py` are ready in `sut_orderbooker/` |
 | 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ | Example spec: `specs/pricing.spec.yaml`; interfaces: `app/engine/interfaces.py` |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | Trang | ⏳ | |
