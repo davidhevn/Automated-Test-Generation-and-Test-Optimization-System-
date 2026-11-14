@@ -9,7 +9,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ | Example spec: `specs/pricing.spec.yaml`; interfaces: `app/engine/interfaces.py` |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | Trang | ⏳ | |
 | 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | 🔄 | Done on `feat/p2b-sut-web-and-baseline`: 5 pages + `shop.py` facade, 31 platform tests on a reference SUT. Baseline tests and `baseline_coverage.json` need 2A; wiring assumptions in CONTRACTS 4.10 |
-| 5 | Playwright E2E (3 workflows) | Trang | Hoang | ⏳ | Uses SUT Web UI from Phase 2B |
+| 5 | Playwright E2E (3 workflows) | Trang | Hoang | 🔄 | Done on `feat/p5-playwright-e2e`: 5 Page Objects, WF-01..03 (10 tests) + 3 generated from `specs/workflows.yaml`; 13/13 green ×5 runs on the reference SUT. Fault checks F-12/F-14/F-18 need 2A |
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ | |
 | 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ | |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |

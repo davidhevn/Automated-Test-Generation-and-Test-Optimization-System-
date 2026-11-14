@@ -37,4 +37,13 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 > Trang: add your own cycles below (>= 4 cycles across Phases 3, 2B, 5, 6B, 7B).
 
 ## Phases 3 / 2B / 5 / 6B / 7B — Tran Thi Huyen Trang
-_(to be filled)_
+
+_(Cycle 1 — Phase 3 — is recorded on branch `feat/p3-combinatorial-engine`.)_
+
+### Cycle 2 — Phase 5: Playwright workflow generator
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `tests/platform/test_playwright_gen.py` (14 tests: the 3 workflows of `specs/workflows.yaml`, translation of every step type to Playwright calls, `repeat` unrolling with `{i}`, rejection of unknown steps / bad test ids / absolute URLs / empty workflows / broken YAML, string escaping, CLI). Collection failed with `ImportError: cannot import name 'WorkflowSpecError' from 'app.engine.playwright_gen'` — the module was a placeholder. |
+| 🟢 **GREEN** | Implemented `parse_workflows`/`load_workflows` (validated step vocabulary), `generate_workflow_tests` (one `GeneratedTest` with `technique=UI` per workflow) and `write_workflow_file` + CLI. **14 passed**; the generated `tests/e2e_playwright/test_generated_workflows.py` runs green next to the hand-written Page Object tests: `pytest -m e2e` = 13 passed in ~5 s, 5 consecutive runs, 0 flaky (reference SUT). |
+| 🔵 **REFACTOR** | Replaced the string-concatenated prefix selector with one escaped literal `[data-testid^="..."]`; excluded the generated E2E file from Ruff like `tests/generated_unit`. |
+
