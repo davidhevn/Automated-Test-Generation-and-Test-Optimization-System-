@@ -6,7 +6,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Merged PR #1 & PR #2 (2-member plan) into `main`; tagged `v0.1.0` |
 | 2A | SUT OrderBooker Core (5 modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ | Stubs + `faults.py` + `errors.py` are ready in `sut_orderbooker/` |
-| 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ | Example spec: `specs/pricing.spec.yaml`; interfaces: `app/engine/interfaces.py` |
+| 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | 🔄 | Done on `feat/p3-combinatorial-engine`, awaiting review: 49 tests generated (pricing 42, inventory 7), 40 platform tests; generated suite will pass once 2A replaces the stubs |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | Trang | ⏳ | |
 | 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ⏳ | Uses core SUT modules from Phase 2A |
 | 5 | Playwright E2E (3 workflows) | Trang | Hoang | ⏳ | Uses SUT Web UI from Phase 2B |
