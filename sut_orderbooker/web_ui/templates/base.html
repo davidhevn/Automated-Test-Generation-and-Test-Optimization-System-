@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OrderBooker{% endblock %} · OrderBooker</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">OrderBooker</a>
+    {% if account %}
+    <nav>
+      <a href="/products" data-testid="nav-products">Products</a>
+      <a href="/cart" data-testid="nav-cart">Cart <span class="badge" data-testid="cart-count">{{ cart_count }}</span></a>
+      {% if account.is_admin %}<a href="/admin/orders" data-testid="nav-admin">Admin</a>{% endif %}
+      <span class="user" data-testid="nav-user">{{ account.email }} · {{ account.tier }}</span>
+      <form method="post" action="/logout" class="inline"><button class="link" data-testid="logout-button">Log out</button></form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% if error %}<div class="alert error" role="alert" data-testid="page-error">{{ error }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<dl class="summary" data-testid="price-summary">
+  <dt>Subtotal</dt><dd data-testid="price-subtotal">{{ "%.2f"|format(quote.subtotal) }}</dd>
+  <dt>Discount ({{ (quote.discount_rate * 100)|round|int }}%)</dt><dd data-testid="price-discount">-{{ "%.2f"|format(quote.discount_amount) }}</dd>
+  <dt>Tax (8.25%)</dt><dd data-testid="price-tax">{{ "%.2f"|format(quote.tax) }}</dd>
+  <dt>Shipping</dt><dd data-testid="price-shipping">{{ "%.2f"|format(quote.shipping) }}</dd>
+  <dt class="total">Total</dt><dd class="total" data-testid="price-total">{{ "%.2f"|format(quote.total) }}</dd>
+</dl>

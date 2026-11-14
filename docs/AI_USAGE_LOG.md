@@ -1,0 +1,7 @@
+# AI Coding Assistant Usage Log (for report Appendix D)
+
+The course requires declaring every use of AI coding assistants: the tool and the parts it supported.
+
+| Date | Member | Tool | Part supported | Human review |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-11-14 | Trang | Claude Code (Claude Opus 5.5) | Phase 2B — `sut_orderbooker/shop.py`, `server.py`, `web_ui/`, `tests/platform/reference_sut.py`, `tests/platform/test_sut_web.py`, `tests/baseline_manual/`, CONTRACTS 4.10 | Trang reviews and runs the tests; Hoang reviews the PR |
