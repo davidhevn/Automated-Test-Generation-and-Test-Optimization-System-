@@ -11,7 +11,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | 🔄 | Done on `feat/p2b-sut-web-and-baseline`: 5 pages + `shop.py` facade, 31 platform tests on a reference SUT. Baseline tests and `baseline_coverage.json` need 2A; wiring assumptions in CONTRACTS 4.10 |
 | 5 | Playwright E2E (3 workflows) | Trang | Hoang | 🔄 | Done on `feat/p5-playwright-e2e`: 5 Page Objects, WF-01..03 (10 tests) + 3 generated from `specs/workflows.yaml`; 13/13 green ×5 runs on the reference SUT. Fault checks F-12/F-14/F-18 need 2A |
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ | |
-| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ | |
+| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | 🔄 | Done on `feat/p6b-report-exporter`: 10-section Test Summary Report (MD + self-contained HTML), coverage + APFD charts, 16 tests. Input schema proposed in CONTRACTS 4.12 — waits for 6A `results.json` |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |
 | 7B | Web Workbench UI | Trang | Hoang | ⏳ | Placeholder page in `app/web/index.html` |
 | 8 | CI/CD, Docker, packaging | Hoang | Trang | ⏳ | Basic lint + platform-test CI already exists |

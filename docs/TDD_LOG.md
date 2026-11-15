@@ -52,3 +52,10 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 | 🟢 **GREEN** | Implemented `parse_workflows`/`load_workflows` (validated step vocabulary), `generate_workflow_tests` (one `GeneratedTest` with `technique=UI` per workflow) and `write_workflow_file` + CLI. **14 passed**; the generated `tests/e2e_playwright/test_generated_workflows.py` runs green next to the hand-written Page Object tests: `pytest -m e2e` = 13 passed in ~5 s, 5 consecutive runs, 0 flaky (reference SUT). |
 | 🔵 **REFACTOR** | Replaced the string-concatenated prefix selector with one escaped literal `[data-testid^="..."]`; excluded the generated E2E file from Ruff like `tests/generated_unit`. |
 
+### Cycle 3 — Phase 6B: Test Summary Report exporter
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `tests/platform/test_report_exporter.py` (16 tests: schema validation incl. percentages > 100 and fault positions > n_tests, optional sections, before/after deltas, APFD step curve, exit-criteria evaluation, PNG charts, the 10 report sections in Markdown and HTML, HTML escaping of fault descriptions, CLI). Collection failed: `ImportError: cannot import name 'ReportDataError' from 'app.engine.report_exporter'`. |
+| 🟢 **GREEN** | Implemented the Pydantic schema, `coverage_rows`, `apfd_curve`, `evaluate_exit_criteria`, Matplotlib charts, Markdown + self-contained HTML (Jinja2 autoescape, base64 charts) and the CLI. **16 passed**. |
+| 🔵 **REFACTOR** | Rendered an example report and inspected the PNGs: the coverage legend covered the "90"/"91" bar labels, so it moved to a figure-level row above both panels. Tests still green. |
+
