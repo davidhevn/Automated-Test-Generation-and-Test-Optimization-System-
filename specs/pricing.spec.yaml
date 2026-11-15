@@ -1,4 +1,4 @@
-# Example specification (Phase 1). Contract: docs/CONTRACTS.md section 4.3
+# Pricing specification. Contract: docs/CONTRACTS.md sections 4.3 and 4.9
 # discount = max(tier_rate, coupon_rate) + 0.15 if flash sale, capped at 0.30;
 # VIP20 is only effective for GOLD. Owner of business rules: Phase 2A (Hoang).
 module: pricing_engine
@@ -7,6 +7,7 @@ functions:
     params:
       - {name: qty, type: int, min: 1, max: 100, step: 1}
     raises: {exception: InvalidQuantityError, when: out_of_range}
+    returns: {echo: qty}
   - name: calculate_discount
     params:
       - {name: tier, type: enum, values: [STANDARD, SILVER, GOLD]}
@@ -33,3 +34,8 @@ functions:
         - {when: {tier: GOLD, coupon: WELCOME10, is_flash_sale: true}, expect: 0.25}
         - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
         - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: true}, expect: 0.30}
+  - name: validate_subtotal
+    params:
+      - {name: subtotal, type: float, min: 0.01, max: 10000.00, step: 0.01}
+    raises: {exception: InvalidSubtotalError, when: out_of_range}
+    returns: {echo: subtotal}
