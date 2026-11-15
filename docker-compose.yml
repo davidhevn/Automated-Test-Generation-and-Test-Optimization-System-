@@ -1,0 +1,43 @@
+services:
+  autotestopt-workbench:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autotestopt-workbench
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/autotestopt.db
+      - LLM_PROVIDER=mock
+      - APP_ENV=production
+    volumes:
+      - autotestopt_data:/app/data
+      - ./experiments/reports:/app/experiments/reports
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  sut-orderbooker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sut-orderbooker
+    command: ["uvicorn", "sut_orderbooker.server:app", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+    environment:
+      - ORDERBOOKER_TEST_MODE=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  autotestopt_data:

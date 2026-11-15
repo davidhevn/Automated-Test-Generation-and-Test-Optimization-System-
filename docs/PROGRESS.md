@@ -14,7 +14,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ✅ | Merged in PR #6: 10-section Test Summary Report (MD + self-contained HTML), coverage + APFD charts |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ✅ | Implemented real REST API endpoints (specs, generate combinatorial & AI, HITL review queue/approve/reject/edit, prioritized execution, coverage, reports, dashboard) & WebSocket live execution stream |
 | 7B | Web Workbench UI | Trang | Hoang | ✅ | Merged in PR #7: Dashboard (KPIs, coverage + APFD charts with table views), spec upload & generation, HITL review with diff, prioritized run, report export; 6 Playwright tests all passing against real backend |
-| 8 | CI/CD, Docker, packaging | Hoang | Trang | ⏳ | Basic lint + platform-test CI already exists |
+| 8 | CI/CD, Docker, packaging | Hoang | Trang | ✅ | Multi-stage Dockerfile, docker-compose.yml (AutoTestOpt Workbench + SUT OrderBooker), test_docker_packaging, GitHub Actions CI with Ruff format check and Docker build job |
 | 9 | Measure real results & update final report / slides | Hoang & Trang | Cross-review | ⏳ | |
 
 ## Phase 1 hand-off checklist
