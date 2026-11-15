@@ -149,6 +149,26 @@ Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhá
 | Pytest collection | ORM classes `TestCase`/`TestRun`/`TestResult` set `__test__ = False` so pytest never tries to collect them. |
 
 
+### 4.9 Phase 3 additions (spec format & generator) — Trang
+
+Backward-compatible extensions; nothing in sections 4.1–4.8 is renamed or removed.
+
+| Topic | Decision |
+| :--- | :--- |
+| Spec top level | Optional `package` (default `sut_orderbooker`). `functions` must contain at least one entry; function names are unique per class. |
+| Param types | `int`, `float` (need `min`, `max`; `step` defaults to 1 / 0.01), `enum` (non-empty unique `values`), `bool`, `const` (fixed `value`, e.g. a SKU). |
+| Identifiers | Package, module, function, class, exception, parameter and setup names must be Python identifiers — an uploaded spec can never inject code into a generated file. |
+| `raises.when` | `out_of_range` (default), `below_min` or `above_max`. Points outside the range on a side that is not covered have no specified outcome and are **not generated**. |
+| `returns` | Optional `{echo: <param>}`: the function returns that argument unchanged (e.g. `validate_quantity`). |
+| Class targets | `class: InventoryService` + optional `setup: [{call: restock, args: {...}}]` — every test builds a fresh instance, runs the setup calls, then calls the method. |
+| Decision table | Conditions must be `enum`/`bool`/`const` params; every rule sets exactly the conditions with in-domain values. The generator reports missing / duplicate / conflicting rules; conflicts raise `DecisionTableError`. |
+| `GeneratedTest.expected` | `{"raises": "ErrorName"}`, `{"no_raise": true}`, or the return value (floats compared with `pytest.approx`). |
+| Test IDs | `TC-<EP|BVA|DT>-<first 3 letters of module>-<nnn>`, numbered per technique and spec, e.g. `TC-BVA-PRI-005`, `TC-EP-INV-001`. |
+| Writer | `write_pytest_file(tests, out_path, *, spec=None) -> str`. The optional keyword `spec` supplies class/setup for method targets; Phase 4 can keep calling it with two arguments. Unapproved AI tests → `ReviewRequiredError` and nothing is written. UI tests are rejected (they belong to `playwright_gen`). |
+| Output file | `tests/generated_unit/test_<module>_ep_bva_dt.py`; CLI: `python -m app.engine.combinatorial_gen specs/*.spec.yaml --out tests/generated_unit/`. |
+| `specs/inventory.spec.yaml` | `InventoryService.reserve` with 10 units of `SKU-1` in stock: qty 1..10 succeeds, qty > 10 raises `OutOfStockError`. **Hoang (2A): please confirm the SUT matches this.** |
+
+
 ### 4.10 Phase 2B additions (storefront ↔ SUT) — Trang · **needs confirmation by Hoang (2A)**
 
 The storefront never calls SUT modules directly; it goes through `sut_orderbooker/shop.py`.

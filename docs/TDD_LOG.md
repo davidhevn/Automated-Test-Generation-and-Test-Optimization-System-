@@ -37,4 +37,11 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 > Trang: add your own cycles below (>= 4 cycles across Phases 3, 2B, 5, 6B, 7B).
 
 ## Phases 3 / 2B / 5 / 6B / 7B — Tran Thi Huyen Trang
-_(to be filled)_
+
+### Cycle 1 — Phase 3: spec parser + EP / BVA / Decision Table generator
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `tests/platform/test_spec_parser.py` (17 tests: loading, validation errors, identifier guard, AST extraction, spec ↔ source check) and `tests/platform/test_combinatorial_gen.py` (23 tests: 6-point BVA for int/float, one-sided `raises`, EP partitions, DT rules + missing/duplicate/conflict analysis, HITL guard of `write_pytest_file`, CLI, and an end-to-end run of the generated suite against a reference SUT). Running them stopped at collection with `ImportError: cannot import name 'CombinatorialTestGenerator' from 'app.engine.combinatorial_gen'` — both modules were still placeholders. |
+| 🟢 **GREEN** | Implemented `spec_parser.py` (Pydantic models, `load_spec`/`parse_spec`, `extract_signatures`, `check_spec_against_source`) and `combinatorial_gen.py` (`CombinatorialTestGenerator`, `write_pytest_file`, CLI). Added `validate_subtotal` + `returns: {echo: ...}` to `specs/pricing.spec.yaml` and created `specs/inventory.spec.yaml`. Full platform suite: **162 passed**; the generated suite passes on a contract-correct reference SUT and the off-by-one fault (`max` 100 → 99) is caught by `TC-BVA-PRI-005` (qty = 100). |
+| 🔵 **REFACTOR** | Replaced per-field `field_validator(lambda ...)` assignments with one reusable `Identifier = Annotated[str, AfterValidator(...)]` type (private `_name` attributes risked being treated as Pydantic private attributes); ran `ruff format`. Still 162 passed, coverage `combinatorial_gen.py` 96 %, `spec_parser.py` 89 %. |
+
