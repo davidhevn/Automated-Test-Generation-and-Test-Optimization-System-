@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<section class="card">
+  <ul class="lines">
+  {% for item in cart.items %}<li>{{ item.qty }} × {{ products[item.sku].name }}</li>{% endfor %}
+  </ul>
+  <p>Coupon: <strong>{{ coupon }}</strong></p>
+  {% include "_summary.html" %}
+  <form method="post" action="/checkout">
+    <button class="primary" data-testid="place-order">Place order</button>
+  </form>
+</section>
+{% endblock %}

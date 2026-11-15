@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if not cart.items %}
+<p data-testid="cart-empty">Your cart is empty. <a href="/products">Browse products</a></p>
+{% else %}
+<table class="table">
+  <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th>Line total</th><th></th></tr></thead>
+  <tbody>
+  {% for item in cart.items %}
+    <tr data-testid="cart-line-{{ item.sku }}">
+      <td>{{ products[item.sku].name }}</td>
+      <td>{{ "%.2f"|format(item.unit_price) }}</td>
+      <td data-testid="cart-qty-{{ item.sku }}">{{ item.qty }}</td>
+      <td>{{ "%.2f"|format(item.unit_price * item.qty) }}</td>
+      <td><form method="post" action="/cart/remove"><input type="hidden" name="sku" value="{{ item.sku }}"><button class="link" data-testid="remove-{{ item.sku }}">Remove</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="cols">
+  <form method="post" action="/cart/coupon" class="card coupon">
+    <label>Coupon code <input name="coupon" value="{{ '' if coupon == 'NONE' else coupon }}" data-testid="coupon-input"></label>
+    <button data-testid="apply-coupon">Apply</button>
+    <p>Applied: <strong data-testid="applied-coupon">{{ coupon }}</strong></p>
+  </form>
+  <div class="card">
+    {% if quote %}{% include "_summary.html" %}{% endif %}
+    <a class="button primary" href="/checkout" data-testid="checkout-button">Proceed to checkout</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

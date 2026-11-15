@@ -6,10 +6,10 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | 1 | Project foundation, infrastructure, contracts | Hoang | Trang | ✅ | Merged PR #1 & PR #2 (2-member plan) into `main`; tagged `v0.1.0` |
 | 2A | SUT OrderBooker Core (5 modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ | Stubs + `faults.py` + `errors.py` are ready in `sut_orderbooker/` |
-| 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ | Example spec: `specs/pricing.spec.yaml`; interfaces: `app/engine/interfaces.py` |
+| 3 | EP / BVA / Decision Table engine + spec parser | Trang | Hoang | 🔄 | Done on `feat/p3-combinatorial-engine`, awaiting review: 49 tests generated (pricing 42, inventory 7), 40 platform tests; generated suite will pass once 2A replaces the stubs |
 | 4 | AI synthesizer + AST guard + HITL | Hoang | Trang | ⏳ | |
-| 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ⏳ | Uses core SUT modules from Phase 2A |
-| 5 | Playwright E2E (3 workflows) | Trang | Hoang | ⏳ | Uses SUT Web UI from Phase 2B |
+| 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | 🔄 | Done on `feat/p2b-sut-web-and-baseline`: 5 pages + `shop.py` facade, 31 platform tests on a reference SUT. Baseline tests and `baseline_coverage.json` need 2A; wiring assumptions in CONTRACTS 4.10 |
+| 5 | Playwright E2E (3 workflows) | Trang | Hoang | 🔄 | Done on `feat/p5-playwright-e2e`: 5 Page Objects, WF-01..03 (10 tests) + 3 generated from `specs/workflows.yaml`; 13/13 green ×5 runs on the reference SUT. Fault checks F-12/F-14/F-18 need 2A |
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ | |
 | 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | 🔄 | Done on `feat/p6b-report-exporter`: 10-section Test Summary Report (MD + self-contained HTML), coverage + APFD charts, 16 tests. Input schema proposed in CONTRACTS 4.12 — waits for 6A `results.json` |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |

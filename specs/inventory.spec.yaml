@@ -1,0 +1,15 @@
+# Inventory specification (Phase 3). Contract: docs/CONTRACTS.md sections 4.3 and 4.9
+# Rule (section 4.4): stock may never become negative -> reserving more than the stock
+# raises OutOfStockError. Each test starts from a fresh InventoryService with 10 units of SKU-1.
+# Behaviour for qty <= 0 is not specified in the contract, so `when: above_max` makes the
+# generator skip those points instead of guessing.
+module: inventory_service
+functions:
+  - name: reserve
+    class: InventoryService
+    setup:
+      - {call: restock, args: {sku: SKU-1, qty: 10}}
+    params:
+      - {name: sku, type: const, value: SKU-1}
+      - {name: qty, type: int, min: 1, max: 10, step: 1}
+    raises: {exception: OutOfStockError, when: above_max}
