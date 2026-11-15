@@ -148,3 +148,24 @@ Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhá
 | Pytest markers | Applied automatically by folder in `tests/conftest.py`: `tests/platform` -> `platform`, `baseline_manual` -> `unit`, `generated_unit` -> `generated`, `e2e_playwright` -> `e2e`. `--strict-markers` is on. |
 | Pytest collection | ORM classes `TestCase`/`TestRun`/`TestResult` set `__test__ = False` so pytest never tries to collect them. |
 
+
+### 4.13 Phase 7B — API shapes the Workbench expects (proposal by Trang, **Hoang (7A) please confirm**)
+
+`app/web/app.js` calls these endpoints; while one answers 404/405/501 the page shows labelled demo
+data (yellow banner). Field names below are what the UI reads.
+
+| Call | Request body | Response the UI reads |
+| :--- | :--- | :--- |
+| `GET /api/dashboard` *(new)* | – | `{kpis: {total_tests, faults_detected, faults_total, pending_reviews}, coverage, prioritization}` — `coverage`/`prioritization` exactly as in `results.json` (4.12) |
+| `POST /api/specs` | `{name, format: "yaml", content}` | `RequirementSpecRead` (`id` used next) |
+| `POST /api/generate/combinatorial` | `{spec_id}` | `{tests: [{test_id, technique, target_function, inputs, expected}]}` |
+| `POST /api/generate/ai` | `{spec_id}` | `{queued: <n>}` |
+| `GET /api/review/queue` | – | `[TestCaseRead]` (`id, test_id, target_module, target_function, code, review_status`; optional `original_code` for the diff) |
+| `POST /api/review/{id}/approve` | `{reviewer}` | updated `TestCaseRead` |
+| `POST /api/review/{id}/edit` | `{reviewer, code}` | updated `TestCaseRead` (status `APPROVED`) |
+| `POST /api/review/{id}/reject` | `{reviewer, reason}` | updated `TestCaseRead` (status `REJECTED`) |
+| `POST /api/execute` | `{strategy}` | `{run_id, strategy, total, passed, failed, order: [{rank, test_id, risk, D, C, F, U, status, duration_ms}]}` |
+| `GET /api/report/{run_id}.html` / `.md` | – | opened in a new tab |
+
+Errors: any other non-2xx answer shows `detail` in a toast. Charts use Chart.js 4.4.1 from jsDelivr;
+offline, every chart still has a "Show as table" view.

@@ -13,7 +13,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ | |
 | 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ | |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |
-| 7B | Web Workbench UI | Trang | Hoang | ⏳ | Placeholder page in `app/web/index.html` |
+| 7B | Web Workbench UI | Trang | Hoang | 🔄 | Done on `feat/p7b-web-workbench`: Dashboard (KPIs, coverage + APFD charts with table views), spec upload & generation, HITL review with diff, prioritized run, report export; 6 Playwright tests. Runs on demo data until 7A (API shapes in CONTRACTS 4.13) |
 | 8 | CI/CD, Docker, packaging | Hoang | Trang | ⏳ | Basic lint + platform-test CI already exists |
 | 9 | Measure real results & update final report / slides | Hoang & Trang | Cross-review | ⏳ | |
 

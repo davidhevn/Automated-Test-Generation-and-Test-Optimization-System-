@@ -37,4 +37,13 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 > Trang: add your own cycles below (>= 4 cycles across Phases 3, 2B, 5, 6B, 7B).
 
 ## Phases 3 / 2B / 5 / 6B / 7B — Tran Thi Huyen Trang
-_(to be filled)_
+
+_(Cycles 1–3 — Phases 3, 5 and 6B — are recorded on their own branches.)_
+
+### Cycle 4 — Phase 7B: Workbench tab restored from the URL
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | `tests/e2e_playwright/test_workbench.py::test_workbench_tab_is_restored_from_url_hash` failed: after `page.goto(".../#review")` on an already open Workbench, `view-review` stayed hidden and the aria snapshot still showed the Dashboard tab selected (5 passed, 1 failed). Navigating to a new hash does not reload the page, and `app.js` only read the hash once at start-up. |
+| 🟢 **GREEN** | Added a `hashchange` listener that calls the same `fromHash()` used at start-up. **6 passed**, 3 runs in a row. |
+| 🔵 **REFACTOR** | Moved the list of valid views into one `VIEWS` constant shared by start-up and the listener. Screenshots then showed two cosmetic issues (metric toggle had no pressed style, status pills stretched in the queue) — fixed in CSS. |
+
