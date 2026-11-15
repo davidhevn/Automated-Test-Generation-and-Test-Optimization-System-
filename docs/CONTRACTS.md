@@ -239,3 +239,25 @@ exporter only displays them. Output: `experiments/reports/test_report.{md,html}`
 `experiments/reports/figures/{coverage_before_after,apfd_curves}.png`. Report sections follow the
 IEEE 829 / ISO 29119-3 Test Summary Report; adapt `SECTIONS` when the course template is published.
 Exit criteria: line ≥ 80 %, branch ≥ 70 %, APFD(risk) > APFD(random), all faults detected, 0 failures.
+
+
+### 4.13 Phase 7B — API shapes the Workbench expects (proposal by Trang, **Hoang (7A) please confirm**)
+
+`app/web/app.js` calls these endpoints; while one answers 404/405/501 the page shows labelled demo
+data (yellow banner). Field names below are what the UI reads.
+
+| Call | Request body | Response the UI reads |
+| :--- | :--- | :--- |
+| `GET /api/dashboard` *(new)* | – | `{kpis: {total_tests, faults_detected, faults_total, pending_reviews}, coverage, prioritization}` — `coverage`/`prioritization` exactly as in `results.json` (4.12) |
+| `POST /api/specs` | `{name, format: "yaml", content}` | `RequirementSpecRead` (`id` used next) |
+| `POST /api/generate/combinatorial` | `{spec_id}` | `{tests: [{test_id, technique, target_function, inputs, expected}]}` |
+| `POST /api/generate/ai` | `{spec_id}` | `{queued: <n>}` |
+| `GET /api/review/queue` | – | `[TestCaseRead]` (`id, test_id, target_module, target_function, code, review_status`; optional `original_code` for the diff) |
+| `POST /api/review/{id}/approve` | `{reviewer}` | updated `TestCaseRead` |
+| `POST /api/review/{id}/edit` | `{reviewer, code}` | updated `TestCaseRead` (status `APPROVED`) |
+| `POST /api/review/{id}/reject` | `{reviewer, reason}` | updated `TestCaseRead` (status `REJECTED`) |
+| `POST /api/execute` | `{strategy}` | `{run_id, strategy, total, passed, failed, order: [{rank, test_id, risk, D, C, F, U, status, duration_ms}]}` |
+| `GET /api/report/{run_id}.html` / `.md` | – | opened in a new tab |
+
+Errors: any other non-2xx answer shows `detail` in a toast. Charts use Chart.js 4.4.1 from jsDelivr;
+offline, every chart still has a "Show as table" view.

@@ -1,20 +1,138 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AutoTestOpt Workbench</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 4rem auto; padding: 0 1rem; color: #1f2937; }
-      code { background: #f3f4f6; padding: 0.1rem 0.35rem; border-radius: 4px; }
-    </style>
-  </head>
-  <body>
-    <h1>AutoTestOpt Workbench</h1>
-    <p>Placeholder page (Phase 1). The Web Workbench UI is implemented in Phase 7B.</p>
-    <ul>
-      <li><a href="/docs">Interactive API documentation (Swagger)</a></li>
-      <li><a href="/api/health">Health check</a> - <code>/api/health</code></li>
-    </ul>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoTestOpt Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AutoTestOpt <span>Workbench</span></div>
+    <nav class="tabs" role="tablist" aria-label="Workbench sections">
+      <button role="tab" data-view="dashboard" data-testid="tab-dashboard" aria-selected="true">Dashboard</button>
+      <button role="tab" data-view="generate" data-testid="tab-generate">Specs &amp; Generation</button>
+      <button role="tab" data-view="review" data-testid="tab-review">Human Review <span class="pill" data-testid="review-count">0</span></button>
+      <button role="tab" data-view="execute" data-testid="tab-execute">Prioritized Run</button>
+      <button role="tab" data-view="reports" data-testid="tab-reports">Reports</button>
+    </nav>
+    <a class="docs-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+  </header>
+
+  <div class="demo-banner" data-testid="demo-banner" hidden>
+    Demo data — the backend API (Phase 7A) is not available yet, so this page shows sample data.
+  </div>
+
+  <main>
+    <!-- ======================================================= DASHBOARD -->
+    <section id="view-dashboard" class="view" data-testid="view-dashboard">
+      <h1>Dashboard</h1>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Test cases</span><span class="kpi-value" data-testid="kpi-total-tests">–</span></div>
+        <div class="kpi"><span class="kpi-label">Line coverage</span><span class="kpi-value" data-testid="kpi-line">–</span><span class="kpi-delta" data-testid="kpi-line-delta"></span></div>
+        <div class="kpi"><span class="kpi-label">Branch coverage</span><span class="kpi-value" data-testid="kpi-branch">–</span><span class="kpi-delta" data-testid="kpi-branch-delta"></span></div>
+        <div class="kpi"><span class="kpi-label">APFD (risk)</span><span class="kpi-value" data-testid="kpi-apfd">–</span></div>
+        <div class="kpi"><span class="kpi-label">Faults detected</span><span class="kpi-value" data-testid="kpi-faults">–</span></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Coverage before vs after optimization</h2>
+          <div class="chart-wrap"><canvas id="chart-coverage" aria-label="Coverage chart" role="img"></canvas></div>
+          <details><summary>Show as table</summary><div class="tablewrap"><table class="table" data-testid="coverage-table"></table></div></details>
+        </div>
+        <div class="card">
+          <h2>Fault detection by strategy (APFD)</h2>
+          <div class="chart-wrap"><canvas id="chart-apfd" aria-label="APFD chart" role="img"></canvas></div>
+          <details><summary>Show as table</summary><div class="tablewrap"><table class="table" data-testid="apfd-table"></table></div></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= GENERATION -->
+    <section id="view-generate" class="view" data-testid="view-generate" hidden>
+      <h1>Specs &amp; Generation</h1>
+      <div class="grid2">
+        <div class="card">
+          <h2>1. Specification (YAML)</h2>
+          <label class="file">Load file <input type="file" accept=".yaml,.yml,.json" data-testid="spec-file"></label>
+          <textarea id="spec-text" class="code" rows="16" spellcheck="false" data-testid="spec-text"></textarea>
+          <div class="row">
+            <button class="primary" data-testid="btn-generate-combinatorial">Generate EP / BVA / DT</button>
+            <button data-testid="btn-generate-ai">Generate with AI → review</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>2. Generated test cases <span class="muted" data-testid="generated-count"></span></h2>
+          <div class="chips" data-testid="technique-chips"></div>
+          <div class="tablewrap tall"><table class="table" data-testid="generated-table">
+            <thead><tr><th>ID</th><th>Technique</th><th>Function</th><th>Inputs</th><th>Expected</th></tr></thead>
+            <tbody><tr><td colspan="5" class="muted">Paste or load a spec, then generate.</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= HITL REVIEW -->
+    <section id="view-review" class="view" data-testid="view-review" hidden>
+      <h1>Human-in-the-Loop Review</h1>
+      <p class="muted">AI-generated tests never run until a person approves them.</p>
+      <div class="review">
+        <ul class="queue" data-testid="review-queue" aria-label="Tests waiting for review"></ul>
+        <div class="card editor" data-testid="review-editor">
+          <div class="editor-head">
+            <h2 data-testid="review-title">Select a test</h2>
+            <span class="status" data-testid="review-status"></span>
+          </div>
+          <label>Reviewer <input id="reviewer" value="trang" data-testid="reviewer-name"></label>
+          <textarea id="review-code" class="code" rows="14" spellcheck="false" data-testid="review-code" disabled></textarea>
+          <details data-testid="review-diff-wrap"><summary>Changes vs AI original</summary><pre class="diff" data-testid="review-diff"></pre></details>
+          <div class="row">
+            <button class="primary" data-testid="btn-approve" disabled>Approve</button>
+            <button data-testid="btn-save-approve" disabled>Save edit &amp; approve</button>
+            <input id="reject-reason" placeholder="Reason for rejection" data-testid="reject-reason">
+            <button class="danger" data-testid="btn-reject" disabled>Reject</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= EXECUTION -->
+    <section id="view-execute" class="view" data-testid="view-execute" hidden>
+      <h1>Prioritized Run</h1>
+      <div class="card row">
+        <label>Strategy
+          <select id="strategy" data-testid="strategy-select">
+            <option value="risk">risk — R(t) = αD + βC + γF + δU</option>
+            <option value="greedy">greedy — additional coverage</option>
+            <option value="random">random</option>
+            <option value="original">original order</option>
+          </select>
+        </label>
+        <button class="primary" data-testid="btn-execute">Run suite</button>
+        <span class="muted" data-testid="run-summary"></span>
+      </div>
+      <div class="tablewrap"><table class="table" data-testid="run-table">
+        <thead><tr><th>#</th><th>Test</th><th class="num">R(t)</th><th class="num">Defects D</th><th class="num">Churn C</th><th class="num">Recent F</th><th class="num">Uncov. U</th><th>Status</th><th class="num">ms</th></tr></thead>
+        <tbody><tr><td colspan="9" class="muted">Choose a strategy and run the suite.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- ======================================================= REPORTS -->
+    <section id="view-reports" class="view" data-testid="view-reports" hidden>
+      <h1>Reports</h1>
+      <div class="card">
+        <p>Export the Test Summary Report of the latest run (IEEE 829 structure, coverage and APFD charts).</p>
+        <p data-testid="report-run">No run yet.</p>
+        <div class="row">
+          <a class="button primary" data-testid="btn-report-html" aria-disabled="true">Export HTML</a>
+          <a class="button" data-testid="btn-report-md" aria-disabled="true">Export Markdown</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite" data-testid="toast" hidden></div>
+</body>
 </html>

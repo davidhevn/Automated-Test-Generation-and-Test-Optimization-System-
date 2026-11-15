@@ -59,3 +59,10 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 | 🟢 **GREEN** | Implemented the Pydantic schema, `coverage_rows`, `apfd_curve`, `evaluate_exit_criteria`, Matplotlib charts, Markdown + self-contained HTML (Jinja2 autoescape, base64 charts) and the CLI. **16 passed**. |
 | 🔵 **REFACTOR** | Rendered an example report and inspected the PNGs: the coverage legend covered the "90"/"91" bar labels, so it moved to a figure-level row above both panels. Tests still green. |
 
+### Cycle 4 — Phase 7B: Workbench tab restored from the URL
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | `tests/e2e_playwright/test_workbench.py::test_workbench_tab_is_restored_from_url_hash` failed: after `page.goto(".../#review")` on an already open Workbench, `view-review` stayed hidden and the aria snapshot still showed the Dashboard tab selected (5 passed, 1 failed). Navigating to a new hash does not reload the page, and `app.js` only read the hash once at start-up. |
+| 🟢 **GREEN** | Added a `hashchange` listener that calls the same `fromHash()` used at start-up. **6 passed**, 3 runs in a row. |
+| 🔵 **REFACTOR** | Moved the list of valid views into one `VIEWS` constant shared by start-up and the listener. Screenshots then showed two cosmetic issues (metric toggle had no pressed style, status pills stretched in the queue) — fixed in CSS. |
+
