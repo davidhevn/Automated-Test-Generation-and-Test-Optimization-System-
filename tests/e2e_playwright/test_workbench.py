@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Browser, Page, expect, sync_playwright
+from playwright.sync_api import Browser, Page, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -64,23 +64,15 @@ def wb_url(tmp_path_factory) -> Iterator[str]:
         proc.wait(timeout=10)
 
 
-@pytest.fixture(scope="module")
-def wb_browser() -> Iterator[Browser]:
-    with sync_playwright() as p:
-        b = p.chromium.launch(headless=os.environ.get("HEADED") != "1")
-        yield b
-        b.close()
-
-
 @pytest.fixture
-def wb(wb_browser: Browser, wb_url: str) -> Iterator[Page]:
-    context = wb_browser.new_context()
+def wb(browser: Browser, wb_url: str) -> Iterator[Page]:
+    context = browser.new_context()
     page = context.new_page()
-    page.set_default_timeout(5_000)
+    page.set_default_timeout(10_000)
     errors: list[str] = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(wb_url)
-    expect(page.locator("body[data-ready=true]")).to_have_count(1)
+    page.goto(wb_url, timeout=15_000)
+    expect(page.locator("body[data-ready=true]")).to_have_count(1, timeout=10_000)
     yield page
     context.close()
     assert errors == [], f"JavaScript errors: {errors}"

@@ -57,9 +57,7 @@ def test_decision_table_expectations_follow_business_rule():
 def test_contract_anchor_gold_vip20_without_flash_is_20_percent():
     rules = _function("calculate_discount")["decision_table"]["rules"]
     gold_vip = next(
-        r
-        for r in rules
-        if r["when"] == {"tier": "GOLD", "coupon": "VIP20", "is_flash_sale": False}
+        r for r in rules if r["when"] == {"tier": "GOLD", "coupon": "VIP20", "is_flash_sale": False}
     )
     assert gold_vip["expect"] == 0.20
 

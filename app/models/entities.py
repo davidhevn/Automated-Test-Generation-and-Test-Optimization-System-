@@ -34,9 +34,7 @@ class TestCase(Base):
     target_function: Mapped[str] = mapped_column(String(100))
     code: Mapped[str | None] = mapped_column(Text, default=None)
     expected_json: Mapped[str | None] = mapped_column(Text, default=None)
-    review_status: Mapped[str] = mapped_column(
-        String(20), default=ReviewStatus.NOT_REQUIRED.value
-    )
+    review_status: Mapped[str] = mapped_column(String(20), default=ReviewStatus.NOT_REQUIRED.value)
     reviewer: Mapped[str | None] = mapped_column(String(100), default=None)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
