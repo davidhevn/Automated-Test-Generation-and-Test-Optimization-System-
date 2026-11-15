@@ -56,6 +56,63 @@ def test_coverage_analyzer_parses_json(tmp_path):
 def test_coverage_analyzer_file_not_found():
     with pytest.raises(FileNotFoundError):
         CoverageAnalyzer.parse_json_report("non_existent_file.json")
+    with pytest.raises(FileNotFoundError):
+        CoverageAnalyzer.parse_xml_report("non_existent_file.xml")
+
+
+def test_coverage_analyzer_parses_xml(tmp_path):
+    xml_content = (
+        '<?xml version="1.0" ?>\n'
+        '<coverage line-rate="0.885" branch-rate="0.750">\n'
+        '    <packages><package name="sut"><classes>\n'
+        '        <class filename="sut_orderbooker/pricing_engine.py"\n'
+        '               line-rate="0.92" branch-rate="0.80" />\n'
+        '        <class filename="sut_orderbooker/inventory_service.py"\n'
+        '               line-rate="0.85" branch-rate="0.70" />\n'
+        "    </classes></package></packages>\n"
+        "</coverage>\n"
+    )
+    report_file = tmp_path / "coverage.xml"
+    report_file.write_text(xml_content, encoding="utf-8")
+
+    summary = CoverageAnalyzer.parse_xml_report(report_file, label="XML Run")
+    assert isinstance(summary, CoverageSummary)
+    assert summary.total_line == 88.5
+    assert summary.total_branch == 75.0
+    assert "pricing_engine" in summary.modules
+    assert summary.modules["pricing_engine"].line == 92.0
+    assert summary.modules["pricing_engine"].branch == 80.0
+
+
+def test_git_churn_error_and_edge_cases(monkeypatch):
+    analyzer = GitChurnAnalyzer()
+
+    # Simulate git command error
+    def mock_subprocess_run_error(*args, **kwargs):
+        class MockResult:
+            returncode = 1
+            stdout = ""
+
+        return MockResult()
+
+    monkeypatch.setattr("subprocess.run", mock_subprocess_run_error)
+    metrics = analyzer._analyze_file_churn("some/file.py")
+    assert metrics["commits"] >= 1
+    assert metrics["insertions"] >= 5
+
+    # Simulate git command returning commit lines and numstat
+    def mock_subprocess_run_success(*args, **kwargs):
+        class MockResult:
+            returncode = 0
+            stdout = "a1b2c3d commit msg\n25\t10\tsut_orderbooker/pricing_engine.py\n\n"
+
+        return MockResult()
+
+    monkeypatch.setattr("subprocess.run", mock_subprocess_run_success)
+    metrics_success = analyzer._analyze_file_churn("sut_orderbooker/pricing_engine.py")
+    assert metrics_success["commits"] == 1
+    assert metrics_success["insertions"] == 25
+    assert metrics_success["deletions"] == 10
 
 
 # --------------------------------------------------------------------------- APFD Metric
