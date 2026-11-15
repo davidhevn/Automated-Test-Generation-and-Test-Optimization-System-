@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<form method="get" action="/products" class="search">
+  <input name="q" value="{{ q }}" placeholder="Search products" data-testid="search-input">
+  <button data-testid="search-button">Search</button>
+</form>
+{% if not items %}<p data-testid="no-results">No products match “{{ q }}”.</p>{% endif %}
+<div class="grid">
+  {% for product, stock in items %}
+  <article class="card product" data-testid="product-card-{{ product.sku }}">
+    <h2 data-testid="product-name-{{ product.sku }}">{{ product.name }}</h2>
+    <p class="sku">{{ product.sku }}</p>
+    <p class="price" data-testid="product-price-{{ product.sku }}">${{ "%.2f"|format(product.price) }}</p>
+    <p class="stock">In stock: <span data-testid="product-stock-{{ product.sku }}">{{ stock }}</span></p>
+    <form method="post" action="/cart/add" class="add">
+      <input type="hidden" name="sku" value="{{ product.sku }}">
+      <input name="qty" type="number" value="1" data-testid="qty-input-{{ product.sku }}" aria-label="Quantity">
+      <button class="primary" data-testid="add-to-cart-{{ product.sku }}">Add to cart</button>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+# Business workflows for generated Playwright tests (app/engine/playwright_gen.py). Phase 5.
+# Selectors: docs/CONTRACTS.md 4.10. Every test starts from fresh seed data (POST /test/reset).
+workflows:
+  - id: WF-01
+    name: Login and lockout
+    description: 4 wrong passwords show an error, the 5th locks the account (F-14)
+    steps:
+      - goto: /login
+      - repeat:
+          times: 4
+          steps:
+            - fill: {testid: login-email, value: gold@orderbooker.test}
+            - fill: {testid: login-password, value: "wrong-{i}"}
+            - click: login-submit
+            - expect_visible: login-error
+            - expect_hidden: account-locked-banner
+      - fill: {testid: login-email, value: gold@orderbooker.test}
+      - fill: {testid: login-password, value: wrong-5}
+      - click: login-submit
+      - expect_visible: account-locked-banner
+      - expect_url: /login
+
+  - id: WF-02
+    name: Cart coupon checkout
+    description: GOLD customer buys 4 x SKU-1 with VIP20 -> total 86.60 (F-12)
+    steps:
+      - goto: /login
+      - fill: {testid: login-email, value: gold@orderbooker.test}
+      - fill: {testid: login-password, value: "Gold#123"}
+      - click: login-submit
+      - expect_url: /products
+      - fill: {testid: search-input, value: mouse}
+      - click: search-button
+      - expect_visible: product-card-SKU-1
+      - fill: {testid: qty-input-SKU-1, value: 4}
+      - click: add-to-cart-SKU-1
+      - expect_text: {testid: cart-qty-SKU-1, text: "4"}
+      - fill: {testid: coupon-input, value: VIP20}
+      - click: apply-coupon
+      - expect_text: {testid: applied-coupon, text: VIP20}
+      - expect_text: {testid: price-subtotal, text: "100.00"}
+      - expect_text: {testid: price-discount, text: "-20.00"}
+      - expect_text: {testid: price-tax, text: "6.60"}
+      - expect_text: {testid: price-shipping, text: "0.00"}
+      - expect_text: {testid: price-total, text: "86.60"}
+      - click: checkout-button
+      - click: place-order
+      - expect_visible: order-confirmation
+      - expect_text: {testid: order-total, text: "86.60"}
+
+  - id: WF-03
+    name: Admin refund restock
+    description: customer buys 3 x SKU-5, admin refunds -> REFUNDED and stock back to 150 (F-18)
+    steps:
+      - goto: /login
+      - fill: {testid: login-email, value: standard@orderbooker.test}
+      - fill: {testid: login-password, value: "Standard#123"}
+      - click: login-submit
+      - fill: {testid: qty-input-SKU-5, value: 3}
+      - click: add-to-cart-SKU-5
+      - click: checkout-button
+      - click: place-order
+      - expect_visible: order-confirmation
+      - click: logout-button
+      - fill: {testid: login-email, value: admin@orderbooker.test}
+      - fill: {testid: login-password, value: "Admin#123"}
+      - click: login-submit
+      - expect_url: /admin/orders
+      - expect_text: {testid: stock-SKU-5, text: "147"}
+      - expect_first_text: {testid_prefix: order-status-, text: PAID}
+      - click_first: {testid_prefix: refund-button-}
+      - expect_contains: {testid: admin-notice, text: refunded}
+      - expect_first_text: {testid_prefix: order-status-, text: REFUNDED}
+      - expect_text: {testid: stock-SKU-5, text: "150"}
