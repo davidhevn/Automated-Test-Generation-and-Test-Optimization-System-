@@ -45,3 +45,10 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 | 🟢 **GREEN** | Implemented `spec_parser.py` (Pydantic models, `load_spec`/`parse_spec`, `extract_signatures`, `check_spec_against_source`) and `combinatorial_gen.py` (`CombinatorialTestGenerator`, `write_pytest_file`, CLI). Added `validate_subtotal` + `returns: {echo: ...}` to `specs/pricing.spec.yaml` and created `specs/inventory.spec.yaml`. Full platform suite: **162 passed**; the generated suite passes on a contract-correct reference SUT and the off-by-one fault (`max` 100 → 99) is caught by `TC-BVA-PRI-005` (qty = 100). |
 | 🔵 **REFACTOR** | Replaced per-field `field_validator(lambda ...)` assignments with one reusable `Identifier = Annotated[str, AfterValidator(...)]` type (private `_name` attributes risked being treated as Pydantic private attributes); ran `ruff format`. Still 162 passed, coverage `combinatorial_gen.py` 96 %, `spec_parser.py` 89 %. |
 
+### Cycle 2 — Phase 5: Playwright workflow generator
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `tests/platform/test_playwright_gen.py` (14 tests: the 3 workflows of `specs/workflows.yaml`, translation of every step type to Playwright calls, `repeat` unrolling with `{i}`, rejection of unknown steps / bad test ids / absolute URLs / empty workflows / broken YAML, string escaping, CLI). Collection failed with `ImportError: cannot import name 'WorkflowSpecError' from 'app.engine.playwright_gen'` — the module was a placeholder. |
+| 🟢 **GREEN** | Implemented `parse_workflows`/`load_workflows` (validated step vocabulary), `generate_workflow_tests` (one `GeneratedTest` with `technique=UI` per workflow) and `write_workflow_file` + CLI. **14 passed**; the generated `tests/e2e_playwright/test_generated_workflows.py` runs green next to the hand-written Page Object tests: `pytest -m e2e` = 13 passed in ~5 s, 5 consecutive runs, 0 flaky (reference SUT). |
+| 🔵 **REFACTOR** | Replaced the string-concatenated prefix selector with one escaped literal `[data-testid^="..."]`; excluded the generated E2E file from Ruff like `tests/generated_unit`. |
+

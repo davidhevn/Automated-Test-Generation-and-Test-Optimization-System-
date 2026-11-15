@@ -198,3 +198,11 @@ Cart pricing = `price_order(unit_price=<cart subtotal>, qty=1, tier, coupon, fla
 `cart-empty`, `cart-line-<sku>`, `cart-qty-<sku>`, `remove-<sku>`, `coupon-input`, `apply-coupon`, `applied-coupon`, `price-subtotal`, `price-discount`, `price-tax`, `price-shipping`, `price-total`, `checkout-button` ·
 `place-order`, `order-confirmation`, `order-id`, `order-status`, `order-total`, `continue-shopping` ·
 `admin-notice`, `no-orders`, `order-row-<id>`, `order-total-<id>`, `order-status-<id>`, `refund-button-<id>`, `stock-<sku>`.
+
+### 4.11 Phase 5 additions (E2E) — Trang
+
+| Topic | Decision |
+| :--- | :--- |
+| Run | `pytest -m e2e` starts `sut_orderbooker.server:app` on a free port with `ORDERBOOKER_TEST_MODE=1` and calls `POST /test/reset` before every test. `E2E_BASE_URL` targets a running server; `HEADED=1` / `SLOWMO=300` for demos. |
+| Pre-2A smoke mode | `E2E_APP=tests.e2e_playwright.reference_app:app pytest -m e2e` runs the same tests on the reference SUT. Remove from CI once 2A is merged. |
+| Workflow spec | `specs/workflows.yaml`, step vocabulary documented in `app/engine/playwright_gen.py`; output `tests/e2e_playwright/test_generated_workflows.py`; test ids `TC-UI-WF01..03` (`Technique.UI`). |
