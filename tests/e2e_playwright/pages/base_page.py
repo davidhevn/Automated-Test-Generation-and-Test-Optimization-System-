@@ -28,3 +28,4 @@ class BasePage:
 
     def logout(self) -> None:
         self.by_id("logout-button").click()
+        self.page.wait_for_url("**/login")  # do not race the next navigation against logout
