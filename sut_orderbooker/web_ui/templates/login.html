@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Log in</h1>
+  {% if locked %}
+  <div class="alert locked" role="alert" data-testid="account-locked-banner">
+    Your account is locked after 5 failed login attempts. Please contact support.
+  </div>
+  {% elif error %}
+  <div class="alert error" role="alert" data-testid="login-error">Invalid email or password.</div>
+  {% endif %}
+  <form method="post" action="/login">
+    <label>Email <input name="email" type="email" required value="{{ email or '' }}" data-testid="login-email"></label>
+    <label>Password <input name="password" type="password" required data-testid="login-password"></label>
+    <button class="primary" data-testid="login-submit">Log in</button>
+  </form>
+  <p class="hint">Demo accounts: standard@ / silver@ / gold@ / admin@orderbooker.test</p>
+</section>
+{% endblock %}

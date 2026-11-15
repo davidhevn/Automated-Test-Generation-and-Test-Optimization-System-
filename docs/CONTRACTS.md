@@ -167,3 +167,34 @@ Backward-compatible extensions; nothing in sections 4.1–4.8 is renamed or remo
 | Writer | `write_pytest_file(tests, out_path, *, spec=None) -> str`. The optional keyword `spec` supplies class/setup for method targets; Phase 4 can keep calling it with two arguments. Unapproved AI tests → `ReviewRequiredError` and nothing is written. UI tests are rejected (they belong to `playwright_gen`). |
 | Output file | `tests/generated_unit/test_<module>_ep_bva_dt.py`; CLI: `python -m app.engine.combinatorial_gen specs/*.spec.yaml --out tests/generated_unit/`. |
 | `specs/inventory.spec.yaml` | `InventoryService.reserve` with 10 units of `SKU-1` in stock: qty 1..10 succeeds, qty > 10 raises `OutOfStockError`. **Hoang (2A): please confirm the SUT matches this.** |
+
+
+### 4.10 Phase 2B additions (storefront ↔ SUT) — Trang · **needs confirmation by Hoang (2A)**
+
+The storefront never calls SUT modules directly; it goes through `sut_orderbooker/shop.py`.
+Everything 2B assumes about the not-yet-written 2A internals sits in **one function,
+`shop.build_services()`**. If 2A chooses differently, only that function (and these rows) change.
+`tests/platform/reference_sut.py` implements exactly these assumptions as a test double.
+
+| # | Assumption about Phase 2A | Used by |
+| :-: | :--- | :--- |
+| A1 | `InventoryService()`, `AuthService()` take no constructor arguments | `build_services` |
+| A2 | `CheckoutController(inventory=...)` — the controller reserves stock itself and releases it if the gateway fails | checkout, WF-02 |
+| A3 | `checkout(cart, user, payment_gateway)`: `user` has `.email .tier .coupon .is_flash_sale` (`shop.WebUser`); the gateway has `charge(amount, idempotency_key) -> str` and may raise `TimeoutError` (`shop.FakePaymentGateway`); returns `Order(order_id, total, status="PAID")` | checkout |
+| A4 | `RefundService(checkout=..., inventory=...)`: `refund(order_id, amount, admin_id)` looks the order up in the controller, enforces the 30-day window and amount ≤ paid, **restocks the items**, writes the audit log, marks the order `REFUNDED`; otherwise `RefundNotAllowedError` | WF-03 |
+| A5 | `AuthService.login` raises `InvalidCredentialsError` for attempts 1–4 and `AccountLockedError` from the 5th consecutive failure on (also for the right password afterwards) | WF-01 |
+| A6 | `price_order`: discount on the subtotal, tax (8.25 %) on `subtotal - discount`, shipping decided on the subtotal. Example GOLD + VIP20, 4 × 25.00 → 100.00 − 20.00 + 6.60 + 0.00 = **86.60** | cart page, baseline |
+
+Cart pricing = `price_order(unit_price=<cart subtotal>, qty=1, tier, coupon, flash_sale)`.
+
+**Seed data** (`shop.py`): accounts `standard@ / silver@ / gold@ / admin@orderbooker.test` with passwords `Standard#123`, `Silver#123`, `Gold#123`, `Admin#123`; products `SKU-1..SKU-5`, 150 units each.
+
+**Test mode:** `ORDERBOOKER_TEST_MODE=1` enables `POST /test/reset` (fresh seed data, sessions cleared) and `POST /test/flash-sale` (`enabled=true|false`).
+
+**`data-testid` selectors** (used by `tests/e2e_playwright/pages/`):
+`login-email`, `login-password`, `login-submit`, `login-error`, `account-locked-banner` ·
+`nav-products`, `nav-cart`, `cart-count`, `nav-admin`, `nav-user`, `logout-button`, `page-error` ·
+`search-input`, `search-button`, `no-results`, `product-card-<sku>`, `product-name-<sku>`, `product-price-<sku>`, `product-stock-<sku>`, `qty-input-<sku>`, `add-to-cart-<sku>` ·
+`cart-empty`, `cart-line-<sku>`, `cart-qty-<sku>`, `remove-<sku>`, `coupon-input`, `apply-coupon`, `applied-coupon`, `price-subtotal`, `price-discount`, `price-tax`, `price-shipping`, `price-total`, `checkout-button` ·
+`place-order`, `order-confirmation`, `order-id`, `order-status`, `order-total`, `continue-shopping` ·
+`admin-notice`, `no-orders`, `order-row-<id>`, `order-total-<id>`, `order-status-<id>`, `refund-button-<id>`, `stock-<sku>`.

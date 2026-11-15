@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Order placed{% endblock %}
+{% block content %}
+<section class="card narrow" data-testid="order-confirmation">
+  <h1>Thank you!</h1>
+  <p>Order <strong data-testid="order-id">{{ order.order_id }}</strong> has been placed.</p>
+  <p>Status: <span data-testid="order-status">{{ order.status }}</span></p>
+  <p>Total charged: <strong data-testid="order-total">{{ "%.2f"|format(order.price.total) }}</strong></p>
+  <a class="button" href="/products" data-testid="continue-shopping">Continue shopping</a>
+</section>
+{% endblock %}
