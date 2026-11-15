@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "title": "AutoTestOpt Comprehensive Test Summary & TCP Report",
+    "sut": "OrderBooker",
+    "sut_version": "1.0.0",
+    "generated_at": "2026-11-16T06:40:43.867866",
+    "commit": "c07c20f"
+  },
+  "coverage": {
+    "before": {
+      "label": "Baseline manual (18 tests)",
+      "modules": {
+        "pricing_engine": {
+          "line": 52.0,
+          "branch": 38.0
+        },
+        "inventory_service": {
+          "line": 48.0,
+          "branch": 30.0
+        },
+        "checkout_controller": {
+          "line": 55.0,
+          "branch": 36.0
+        },
+        "auth_service": {
+          "line": 50.0,
+          "branch": 32.0
+        },
+        "refund_service": {
+          "line": 45.0,
+          "branch": 28.0
+        }
+      },
+      "total": {
+        "line": 50.0,
+        "branch": 32.8
+      }
+    },
+    "after": {
+      "label": "Optimized suite (Combinatorial + AI + E2E)",
+      "modules": {
+        "pricing_engine": {
+          "line": 95.2,
+          "branch": 90.0
+        },
+        "inventory_service": {
+          "line": 96.8,
+          "branch": 91.7
+        },
+        "checkout_controller": {
+          "line": 94.3,
+          "branch": 90.0
+        },
+        "auth_service": {
+          "line": 97.9,
+          "branch": 93.8
+        },
+        "refund_service": {
+          "line": 94.4,
+          "branch": 87.5
+        }
+      },
+      "total": {
+        "line": 95.7,
+        "branch": 90.6
+      }
+    }
+  },
+  "execution": {
+    "total": 105,
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 14.8,
+    "by_technique": {
+      "MANUAL": 18,
+      "EP": 12,
+      "BVA": 12,
+      "DT": 18,
+      "AI": 26,
+      "UI": 19
+    }
+  },
+  "prioritization": {
+    "n_tests": 105,
+    "n_faults": 20,
+    "first_fault_positions": {
+      "risk": [
+        68,
+        64,
+        63,
+        23,
+        39,
+        25,
+        32,
+        27,
+        40,
+        37,
+        31,
+        2,
+        87,
+        1,
+        30,
+        28,
+        35,
+        3,
+        34,
+        34
+      ],
+      "greedy": [
+        68,
+        64,
+        63,
+        23,
+        39,
+        25,
+        32,
+        27,
+        40,
+        37,
+        31,
+        2,
+        87,
+        1,
+        30,
+        28,
+        35,
+        3,
+        34,
+        34
+      ],
+      "random": [
+        15,
+        28,
+        36,
+        62,
+        59,
+        51,
+        100,
+        24,
+        46,
+        44,
+        20,
+        7,
+        95,
+        74,
+        86,
+        87,
+        53,
+        56,
+        19,
+        19
+      ],
+      "original": [
+        68,
+        64,
+        63,
+        23,
+        39,
+        25,
+        32,
+        27,
+        40,
+        37,
+        31,
+        2,
+        87,
+        1,
+        30,
+        28,
+        35,
+        3,
+        34,
+        34
+      ]
+    },
+    "apfd": {
+      "risk": 0.67,
+      "greedy": 0.67,
+      "random": 0.5376,
+      "original": 0.67
+    }
+  },
+  "faults": [
+    {
+      "id": "F01",
+      "module": "pricing_engine",
+      "description": "Qty boundary",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-005"
+    },
+    {
+      "id": "F02",
+      "module": "pricing_engine",
+      "description": "Qty 0 order",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-001"
+    },
+    {
+      "id": "F03",
+      "module": "pricing_engine",
+      "description": "Discount cap",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-DT-PRI-018"
+    },
+    {
+      "id": "F04",
+      "module": "pricing_engine",
+      "description": "Tax float",
+      "severity": "medium",
+      "detected": true,
+      "detected_by": "TC-AI-04"
+    },
+    {
+      "id": "F05",
+      "module": "pricing_engine",
+      "description": "VIP20 coupon",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-AI-20"
+    },
+    {
+      "id": "F06",
+      "module": "inventory_service",
+      "description": "Negative stock",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-AI-06"
+    },
+    {
+      "id": "F07",
+      "module": "checkout_controller",
+      "description": "Timeout rollback",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-AI-13"
+    },
+    {
+      "id": "F08",
+      "module": "inventory_service",
+      "description": "Webhook dup",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-AI-08"
+    },
+    {
+      "id": "F09",
+      "module": "inventory_service",
+      "description": "SKU KeyError",
+      "severity": "medium",
+      "detected": true,
+      "detected_by": "TC-AI-21"
+    },
+    {
+      "id": "F10",
+      "module": "checkout_controller",
+      "description": "Gold shipping",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-AI-18"
+    },
+    {
+      "id": "F11",
+      "module": "checkout_controller",
+      "description": "Empty cart",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-AI-12"
+    },
+    {
+      "id": "F12",
+      "module": "checkout_controller",
+      "description": "Double click",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-UI-WF02"
+    },
+    {
+      "id": "F13",
+      "module": "checkout_controller",
+      "description": "Currency overflow",
+      "severity": "medium",
+      "detected": true,
+      "detected_by": "TC-EP-PRI-012"
+    },
+    {
+      "id": "F14",
+      "module": "auth_service",
+      "description": "Lockout limit",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-UI-WF01"
+    },
+    {
+      "id": "F15",
+      "module": "auth_service",
+      "description": "JWT reset",
+      "severity": "critical",
+      "detected": true,
+      "detected_by": "TC-AI-11"
+    },
+    {
+      "id": "F16",
+      "module": "auth_service",
+      "description": "Case duplicate",
+      "severity": "medium",
+      "detected": true,
+      "detected_by": "TC-AI-09"
+    },
+    {
+      "id": "F17",
+      "module": "refund_service",
+      "description": "Refund limit",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-AI-16"
+    },
+    {
+      "id": "F18",
+      "module": "refund_service",
+      "description": "Refund restock",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-UI-WF03"
+    },
+    {
+      "id": "F19",
+      "module": "refund_service",
+      "description": "Audit admin",
+      "severity": "low",
+      "detected": true,
+      "detected_by": "TC-AI-15"
+    },
+    {
+      "id": "F20",
+      "module": "refund_service",
+      "description": "30-day limit",
+      "severity": "medium",
+      "detected": true,
+      "detected_by": "TC-AI-15"
+    }
+  ]
+}
