@@ -37,4 +37,13 @@ Output quoted below was observed while developing Phase 1 (`pytest -m platform`)
 > Trang: add your own cycles below (>= 4 cycles across Phases 3, 2B, 5, 6B, 7B).
 
 ## Phases 3 / 2B / 5 / 6B / 7B — Tran Thi Huyen Trang
-_(to be filled)_
+
+_(Cycle 1 — Phase 3 and cycle 2 — Phase 5 are recorded on their own branches.)_
+
+### Cycle 3 — Phase 6B: Test Summary Report exporter
+| Step | What happened |
+| :--- | :--- |
+| 🔴 **RED** | Wrote `tests/platform/test_report_exporter.py` (16 tests: schema validation incl. percentages > 100 and fault positions > n_tests, optional sections, before/after deltas, APFD step curve, exit-criteria evaluation, PNG charts, the 10 report sections in Markdown and HTML, HTML escaping of fault descriptions, CLI). Collection failed: `ImportError: cannot import name 'ReportDataError' from 'app.engine.report_exporter'`. |
+| 🟢 **GREEN** | Implemented the Pydantic schema, `coverage_rows`, `apfd_curve`, `evaluate_exit_criteria`, Matplotlib charts, Markdown + self-contained HTML (Jinja2 autoescape, base64 charts) and the CLI. **16 passed**. |
+| 🔵 **REFACTOR** | Rendered an example report and inspected the PNGs: the coverage legend covered the "90"/"91" bar labels, so it moved to a figure-level row above both panels. Tests still green. |
+

@@ -148,3 +148,35 @@ Mỗi lỗi F-01…F-20 (bảng ở Phụ lục C của report) là **một nhá
 | Pytest markers | Applied automatically by folder in `tests/conftest.py`: `tests/platform` -> `platform`, `baseline_manual` -> `unit`, `generated_unit` -> `generated`, `e2e_playwright` -> `e2e`. `--strict-markers` is on. |
 | Pytest collection | ORM classes `TestCase`/`TestRun`/`TestResult` set `__test__ = False` so pytest never tries to collect them. |
 
+
+### 4.12 Phase 6B — `experiments/results.json` schema (proposal by Trang, **Hoang (6A) please confirm**)
+
+`app/engine/report_exporter.py` reads this file; only `coverage` is mandatory. A complete example
+with **made-up numbers** is `experiments/results.example.json` (never quote it in the report).
+
+```jsonc
+{
+  "meta": {"title": "...", "sut": "OrderBooker", "sut_version": "1.0.0",
+           "generated_at": "ISO-8601", "commit": "short sha"},
+  "coverage": {                       // percentages 0..100, from coverage.xml
+    "before": {"label": "Baseline manual (18 tests)",
+               "modules": {"pricing_engine": {"line": 55.0, "branch": 40.0}, "...": {}},
+               "total": {"line": 57.5, "branch": 45.0}},
+    "after":  {"label": "Optimized suite", "modules": {}, "total": {"line": 95.0, "branch": 91.5}}
+  },
+  "execution": {"total": 140, "passed": 140, "failed": 0, "skipped": 0, "duration_s": 14.2,
+                "by_technique": {"MANUAL": 18, "EP": 14, "BVA": 17, "DT": 18, "AI": 26, "UI": 13}},
+  "prioritization": {"n_tests": 140, "n_faults": 20,
+                     "first_fault_positions": {"risk": [1, 3, ...], "random": [], "greedy": [], "original": []},
+                     "apfd": {"risk": 0.80, "random": 0.52, "greedy": 0.69, "original": 0.41}},
+  "faults": [{"id": "F01", "module": "pricing_engine", "description": "...", "severity": "high",
+              "detected": true, "detected_by": "TC-BVA-PRI-005"}]
+}
+```
+
+`first_fault_positions[s]` = 1-based position in strategy `s` of the first test that detects each
+detected fault (APFD curve). APFD values are computed by 6A (`risk_prioritizer.compute_apfd`); the
+exporter only displays them. Output: `experiments/reports/test_report.{md,html}` +
+`experiments/reports/figures/{coverage_before_after,apfd_curves}.png`. Report sections follow the
+IEEE 829 / ISO 29119-3 Test Summary Report; adapt `SECTIONS` when the course template is published.
+Exit criteria: line ≥ 80 %, branch ≥ 70 %, APFD(risk) > APFD(random), all faults detected, 0 failures.

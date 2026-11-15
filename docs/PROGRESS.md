@@ -11,7 +11,7 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ⏳ | Uses core SUT modules from Phase 2A |
 | 5 | Playwright E2E (3 workflows) | Trang | Hoang | ⏳ | Uses SUT Web UI from Phase 2B |
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ | |
-| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ | |
+| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | 🔄 | Done on `feat/p6b-report-exporter`: 10-section Test Summary Report (MD + self-contained HTML), coverage + APFD charts, 16 tests. Input schema proposed in CONTRACTS 4.12 — waits for 6A `results.json` |
 | 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |
 | 7B | Web Workbench UI | Trang | Hoang | ⏳ | Placeholder page in `app/web/index.html` |
 | 8 | CI/CD, Docker, packaging | Hoang | Trang | ⏳ | Basic lint + platform-test CI already exists |

@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "title": "AutoTestOpt Test Summary Report (EXAMPLE DATA)",
+    "sut": "OrderBooker",
+    "sut_version": "example",
+    "generated_at": "example",
+    "commit": "-"
+  },
+  "coverage": {
+    "before": {
+      "label": "Baseline manual (18 tests)",
+      "modules": {
+        "pricing_engine": {
+          "line": 40,
+          "branch": 25
+        },
+        "inventory_service": {
+          "line": 45,
+          "branch": 29
+        },
+        "checkout_controller": {
+          "line": 50,
+          "branch": 33
+        },
+        "auth_service": {
+          "line": 55,
+          "branch": 37
+        },
+        "refund_service": {
+          "line": 60,
+          "branch": 41
+        }
+      },
+      "total": {
+        "line": 50.0,
+        "branch": 33.0
+      }
+    },
+    "after": {
+      "label": "Optimized suite",
+      "modules": {
+        "pricing_engine": {
+          "line": 90,
+          "branch": 82
+        },
+        "inventory_service": {
+          "line": 91,
+          "branch": 84
+        },
+        "checkout_controller": {
+          "line": 92,
+          "branch": 86
+        },
+        "auth_service": {
+          "line": 93,
+          "branch": 88
+        },
+        "refund_service": {
+          "line": 94,
+          "branch": 90
+        }
+      },
+      "total": {
+        "line": 92.0,
+        "branch": 86.0
+      }
+    }
+  },
+  "execution": {
+    "total": 140,
+    "passed": 140,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 14.2,
+    "by_technique": {
+      "MANUAL": 18,
+      "EP": 14,
+      "BVA": 17,
+      "DT": 18,
+      "AI": 26,
+      "UI": 13
+    }
+  },
+  "prioritization": {
+    "n_tests": 140,
+    "n_faults": 20,
+    "first_fault_positions": {
+      "original": [
+        23,
+        28,
+        32,
+        35,
+        37,
+        46,
+        52,
+        68,
+        77,
+        80,
+        82,
+        83,
+        92,
+        103,
+        117,
+        120,
+        122,
+        126,
+        128,
+        134
+      ],
+      "random": [
+        5,
+        7,
+        10,
+        11,
+        12,
+        31,
+        60,
+        61,
+        63,
+        64,
+        73,
+        86,
+        102,
+        104,
+        113,
+        115,
+        117,
+        119,
+        131,
+        140
+      ],
+      "greedy": [
+        3,
+        13,
+        16,
+        24,
+        25,
+        29,
+        30,
+        38,
+        39,
+        43,
+        45,
+        54,
+        55,
+        59,
+        65,
+        72,
+        81,
+        83,
+        86,
+        87
+      ],
+      "risk": [
+        3,
+        6,
+        12,
+        16,
+        19,
+        24,
+        26,
+        27,
+        31,
+        32,
+        33,
+        36,
+        38,
+        43,
+        45,
+        48,
+        53,
+        55,
+        57,
+        58
+      ]
+    },
+    "apfd": {
+      "original": 0.41,
+      "random": 0.52,
+      "greedy": 0.69,
+      "risk": 0.8
+    }
+  },
+  "faults": [
+    {
+      "id": "F01",
+      "module": "inventory_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-001"
+    },
+    {
+      "id": "F02",
+      "module": "checkout_controller",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-002"
+    },
+    {
+      "id": "F03",
+      "module": "auth_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-003"
+    },
+    {
+      "id": "F04",
+      "module": "refund_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-004"
+    },
+    {
+      "id": "F05",
+      "module": "pricing_engine",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-005"
+    },
+    {
+      "id": "F06",
+      "module": "inventory_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-006"
+    },
+    {
+      "id": "F07",
+      "module": "checkout_controller",
+      "description": "example fault",
+      "severity": "high",
+      "detected": false,
+      "detected_by": null
+    },
+    {
+      "id": "F08",
+      "module": "auth_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-008"
+    },
+    {
+      "id": "F09",
+      "module": "refund_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-009"
+    },
+    {
+      "id": "F10",
+      "module": "pricing_engine",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-010"
+    },
+    {
+      "id": "F11",
+      "module": "inventory_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-011"
+    },
+    {
+      "id": "F12",
+      "module": "checkout_controller",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-012"
+    },
+    {
+      "id": "F13",
+      "module": "auth_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-013"
+    },
+    {
+      "id": "F14",
+      "module": "refund_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-014"
+    },
+    {
+      "id": "F15",
+      "module": "pricing_engine",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-015"
+    },
+    {
+      "id": "F16",
+      "module": "inventory_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-016"
+    },
+    {
+      "id": "F17",
+      "module": "checkout_controller",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-017"
+    },
+    {
+      "id": "F18",
+      "module": "auth_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-018"
+    },
+    {
+      "id": "F19",
+      "module": "refund_service",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-019"
+    },
+    {
+      "id": "F20",
+      "module": "pricing_engine",
+      "description": "example fault",
+      "severity": "high",
+      "detected": true,
+      "detected_by": "TC-BVA-PRI-020"
+    }
+  ]
+}
