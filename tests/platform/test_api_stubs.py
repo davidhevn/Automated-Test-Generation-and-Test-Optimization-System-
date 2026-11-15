@@ -1,24 +1,11 @@
+"""Phase 7A - Verify that all contract endpoints are implemented and documented in OpenAPI."""
+
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-
-# (method, path, phase that implements it) — docs/CONTRACTS.md section 4.7
-CONTRACT_ENDPOINTS = [
-    ("POST", "/api/specs", 3),
-    ("POST", "/api/generate/combinatorial", 3),
-    ("POST", "/api/generate/ai", 4),
-    ("GET", "/api/review/queue", 4),
-    ("POST", "/api/review/1/approve", 4),
-    ("POST", "/api/review/1/reject", 4),
-    ("POST", "/api/review/1/edit", 4),
-    ("POST", "/api/execute", 6),
-    ("GET", "/api/coverage/1", 6),
-    ("GET", "/api/report/1.html", 6),
-    ("GET", "/api/report/1.md", 6),
-]
 
 
 @pytest.fixture
@@ -27,23 +14,19 @@ def client():
         yield c
 
 
-@pytest.mark.parametrize(("method", "path", "phase"), CONTRACT_ENDPOINTS)
-def test_contract_endpoint_is_stubbed_with_501(client, method, path, phase):
-    resp = client.request(method, path)
-    assert resp.status_code == 501
-    assert f"Phase {phase}" in resp.json()["detail"] or "7A" in resp.json()["detail"]
-
-
 def test_all_contract_endpoints_are_in_openapi(client):
     schema = client.get("/openapi.json").json()["paths"]
     expected = {
         ("POST", "/api/specs"),
+        ("GET", "/api/specs"),
+        ("GET", "/api/specs/{spec_id}"),
         ("POST", "/api/generate/combinatorial"),
         ("POST", "/api/generate/ai"),
         ("GET", "/api/review/queue"),
         ("POST", "/api/review/{item_id}/approve"),
         ("POST", "/api/review/{item_id}/reject"),
         ("POST", "/api/review/{item_id}/edit"),
+        ("GET", "/api/dashboard"),
         ("POST", "/api/execute"),
         ("GET", "/api/coverage/{run_id}"),
         ("GET", "/api/report/{run_id}.html"),

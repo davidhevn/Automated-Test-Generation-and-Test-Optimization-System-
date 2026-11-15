@@ -12,8 +12,8 @@ Updated at the end of each phase. Legend: ✅ done · 🔄 in progress · ⏳ pl
 | 5 | Playwright E2E (3 workflows) | Trang | Hoang | ✅ | Merged in PR #5: 5 Page Objects, WF-01..03 (10 tests) + 3 generated workflows, seeded fault detection |
 | 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ✅ | Risk model R(t)=0.35D+0.25C+0.25F+0.15U, Git churn analyzer, XML/JSON coverage parser, 4 ranking strategies, APFD evaluation, export integration with Phase 6B |
 | 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ✅ | Merged in PR #6: 10-section Test Summary Report (MD + self-contained HTML), coverage + APFD charts |
-| 7A | Backend REST API + WebSocket | Hoang | Trang | ⏳ | Endpoints already stubbed (501) in `app/api/` |
-| 7B | Web Workbench UI | Trang | Hoang | 🔄 | Done on `feat/p7b-web-workbench`: Dashboard (KPIs, coverage + APFD charts with table views), spec upload & generation, HITL review with diff, prioritized run, report export; 6 Playwright tests. Runs on demo data until 7A (API shapes in CONTRACTS 4.13) |
+| 7A | Backend REST API + WebSocket | Hoang | Trang | ✅ | Implemented real REST API endpoints (specs, generate combinatorial & AI, HITL review queue/approve/reject/edit, prioritized execution, coverage, reports, dashboard) & WebSocket live execution stream |
+| 7B | Web Workbench UI | Trang | Hoang | ✅ | Merged in PR #7: Dashboard (KPIs, coverage + APFD charts with table views), spec upload & generation, HITL review with diff, prioritized run, report export; 6 Playwright tests all passing against real backend |
 | 8 | CI/CD, Docker, packaging | Hoang | Trang | ⏳ | Basic lint + platform-test CI already exists |
 | 9 | Measure real results & update final report / slides | Hoang & Trang | Cross-review | ⏳ | |
 
