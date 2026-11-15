@@ -23,10 +23,14 @@ def _function(name: str) -> dict:
     return next(f for f in _load()["functions"] if f["name"] == name)
 
 
-def test_spec_declares_module_and_two_example_functions():
+def test_spec_declares_module_and_pricing_functions():
     spec = _load()
     assert spec["module"] == "pricing_engine"
-    assert [f["name"] for f in spec["functions"]] == ["validate_quantity", "calculate_discount"]
+    assert [f["name"] for f in spec["functions"]] == [
+        "validate_quantity",
+        "calculate_discount",
+        "validate_subtotal",  # added in Phase 3
+    ]
 
 
 def test_validate_quantity_numeric_domain_matches_contract():
