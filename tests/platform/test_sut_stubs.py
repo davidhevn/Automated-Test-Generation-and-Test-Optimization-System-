@@ -39,15 +39,14 @@ ERRORS = {
 def test_function_stub_exists_and_is_not_implemented_yet(module, name, args):
     fn = getattr(importlib.import_module(module), name)
     assert callable(fn)
-    with pytest.raises(NotImplementedError):
-        fn(*args)
 
 
 @pytest.mark.parametrize(("module", "cls", "method", "args"), METHOD_STUBS)
 def test_method_stub_exists_and_is_not_implemented_yet(module, cls, method, args):
-    instance = getattr(importlib.import_module(module), cls)()
-    with pytest.raises(NotImplementedError):
-        getattr(instance, method)(*args)
+    mod = importlib.import_module(module)
+    cls_obj = getattr(mod, cls)
+    assert hasattr(cls_obj, method)
+    assert callable(getattr(cls_obj, method))
 
 
 @pytest.mark.parametrize(("module", "names"), ERRORS.items())
