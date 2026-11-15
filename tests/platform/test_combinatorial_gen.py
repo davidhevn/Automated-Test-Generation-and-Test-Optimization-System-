@@ -268,12 +268,16 @@ def _run_generated_suite(tmp_path: Path, pricing_src: str) -> subprocess.Complet
     out_dir.mkdir()
     for spec in (PRICING_SPEC, INVENTORY_SPEC):
         generate_from_spec_file(spec, out_dir)
+    import os
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(tmp_path)
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(out_dir)],
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        env={"PYTHONPATH": str(tmp_path), "PATH": ""},
+        env=env,
         check=False,
     )
 
