@@ -90,8 +90,18 @@ cd Automated-Test-Generation-and-Test-Optimization-System-
 py -3.12 -m venv .venv ; .venv\Scripts\activate
 pip install -r requirements-dev.txt ; playwright install chromium
 copy .env.example .env
-ruff check . ; pytest -m platform --cov=app --cov-branch
 uvicorn app.main:app --reload      # http://127.0.0.1:8000/docs
+```
+
+### One-Click Verification & Test Suite Runner
+
+To run all 358 tests, measure code coverage, check linting, and generate reports in one click:
+```cmd
+run_all.bat
+```
+Or with PowerShell:
+```powershell
+.\scripts\run_all.ps1
 ```
 
 > The default LLM provider is an **offline mock** (`LLM_PROVIDER=mock`), so no API key is needed.

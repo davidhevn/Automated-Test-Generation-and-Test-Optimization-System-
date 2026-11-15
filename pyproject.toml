@@ -12,6 +12,8 @@ addopts = "-ra --strict-markers"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
     "ignore:Using `httpx` with `starlette.testclient`",
+    "ignore:.*HTTP_422_UNPROCESSABLE_ENTITY.*:starlette.exceptions.StarletteDeprecationWarning",
+    "ignore:.*HTTP_422_UNPROCESSABLE_ENTITY.*:DeprecationWarning",
 ]
 markers = [
     "platform: tests of the AutoTestOpt platform itself (app/, contracts)",
