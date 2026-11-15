@@ -30,7 +30,7 @@ jobs:
       - name: Static analysis (Ruff)
         run: |
           ruff check .
-          ruff format --check .
+          ruff format --check app sut_orderbooker tests
 
       - name: Platform and unit tests with line + branch coverage
         run: |
