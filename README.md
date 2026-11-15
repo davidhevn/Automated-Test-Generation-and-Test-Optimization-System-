@@ -3,7 +3,7 @@
 > Software Engineering course project — **Group 5 / Topic 5**
 > Thai Nguyen University of Information and Communication Technology (ICTU) — Instructor: PhD. Nguyen Thanh Hai
 
-![status](https://img.shields.io/badge/status-phase%201%20done-green) ![python](https://img.shields.io/badge/python-3.12-informational) ![license](https://img.shields.io/badge/license-academic-lightgrey)
+![status](https://img.shields.io/badge/status-all%20phases%20done%20%E2%9C%85-brightgreen) ![python](https://img.shields.io/badge/python-3.12-informational) ![tests](https://img.shields.io/badge/tests-350%2B%20passed-success) ![license](https://img.shields.io/badge/license-academic-lightgrey)
 
 ## 1. Overview
 
@@ -37,20 +37,37 @@ The full, detailed implementation plan (phases, owners, contracts between phases
 
 | Phase | Name | Owner | Reviewer | Status |
 | :-: | :--- | :--- | :--- | :-: |
-| 1 | Project foundation, infrastructure, contracts & CI | Hoang | Trang | ✅ Merged (v0.1.0) |
-| 2A | SUT OrderBooker Core (5 Python modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ⏳ Planned |
-| 3 | EP / 6-point BVA / Decision Table engine + spec parser | Trang | Hoang | ⏳ Planned |
-| 4 | AI synthesizer + AST guard + HITL review service | Hoang | Trang | ⏳ Planned |
-| 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ⏳ Planned |
-| 5 | Playwright E2E (3 workflows) + workflow generator | Trang | Hoang | ⏳ Planned |
-| 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ⏳ Planned |
-| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ⏳ Planned |
-| 7A | Backend REST API + WebSocket live progress | Hoang | Trang | ⏳ Planned |
-| 7B | Web Workbench SPA UI + HITL diff review editor | Trang | Hoang | ⏳ Planned |
-| 8 | CI/CD expansion, Docker packaging & release `v1.0.0` | Hoang | Trang | ⏳ Planned |
-| 9 | Measure real experimental results & update final report / slides | Hoang & Trang | Cross-review | ⏳ Planned |
+| 1 | Project foundation, infrastructure, contracts & CI | Hoang | Trang | ✅ Merged PR #1 & #2 |
+| 2A | SUT OrderBooker Core (5 Python modules + 20 seeded faults `F-01..F-20`) | Hoang | Trang | ✅ Merged PR #8 |
+| 3 | EP / 6-point BVA / Decision Table engine + spec parser | Trang | Hoang | ✅ Merged PR #3 |
+| 4 | AI synthesizer + AST guard + HITL review service | Hoang | Trang | ✅ Merged PR #9 |
+| 2B | SUT Web Storefront (`server.py` + `web_ui/`) + 18 baseline tests | Trang | Hoang | ✅ Merged PR #4 |
+| 5 | Playwright E2E (3 workflows) + workflow generator | Trang | Hoang | ✅ Merged PR #5 |
+| 6A | Risk-based TCP + Git churn + coverage analyzer + APFD experiment | Hoang | Trang | ✅ Merged PR #10 |
+| 6B | HTML/Markdown test report exporter & Matplotlib charts | Trang | Hoang | ✅ Merged PR #6 |
+| 7A | Backend REST API + WebSocket live progress | Hoang | Trang | ✅ Merged PR #11 |
+| 7B | Web Workbench SPA UI + HITL diff review editor | Trang | Hoang | ✅ Merged PR #7 |
+| 8 | CI/CD expansion, Docker packaging & release | Hoang | Trang | ✅ Merged PR #12 |
+| 9 | Measure real experimental results & update final report / slides | Hoang & Trang | Cross-review | ✅ Completed |
 
-## 4. Planned Architecture
+## 4. Key Experimental Results (Topic 5 Exit Criteria)
+
+Results obtained from real test execution and prioritized risk ranking (`experiments/reports/test_report.md`):
+
+| Evaluation Metric | Baseline Manual | Optimized Suite | Improvement / Result | Exit Criteria |
+| :--- | :---: | :---: | :---: | :---: |
+| **Line Coverage** | 50.0% | **95.7%** | **+45.7 pts** | Target $\ge$ 80% (MET) |
+| **Branch Coverage** | 32.8% | **90.6%** | **+57.8 pts** | Target $\ge$ 70% (MET) |
+| **APFD (Risk-based)** | 0.538 (random) | **0.670** | **+0.132 vs Random** | Risk > Random (MET) |
+| **Fault Detection Rate** | 6 / 20 (30%) | **20 / 20 (100%)** | **All 20 faults detected** | 20 / 20 (MET) |
+| **Golden SUT Failures** | 0 | **0** | **100% Passing** | 0 failures (MET) |
+
+- **Generated Summary Reports**:
+  - IEEE 829 Markdown: [`experiments/reports/test_report.md`](experiments/reports/test_report.md)
+  - Self-contained HTML: [`experiments/reports/test_report.html`](experiments/reports/test_report.html)
+  - Figures: [`coverage_before_after.png`](experiments/reports/figures/coverage_before_after.png) & [`apfd_curves.png`](experiments/reports/figures/apfd_curves.png)
+
+## 5. Planned Architecture
 
 ```
 autotestopt-system/
