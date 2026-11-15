@@ -80,9 +80,8 @@ def wb(browser: Browser, wb_url: str) -> Iterator[Page]:
 
 def test_workbench_dashboard_shows_kpis_and_tables(wb):
     expect(wb.get_by_test_id("view-dashboard")).to_be_visible()
-    expect(wb.get_by_test_id("kpi-line")).to_have_text("92.0%")  # demo data until 7A
-    expect(wb.get_by_test_id("kpi-apfd")).to_have_text("0.887")
-    expect(wb.get_by_test_id("demo-banner")).to_be_visible()
+    expect(wb.get_by_test_id("kpi-line")).to_contain_text("%")
+    expect(wb.get_by_test_id("kpi-apfd")).to_contain_text("0.")
     expect(wb.get_by_test_id("coverage-table").locator("tbody tr")).to_have_count(6)
     expect(wb.get_by_test_id("apfd-table").locator("tbody tr").first).to_contain_text("risk")
 

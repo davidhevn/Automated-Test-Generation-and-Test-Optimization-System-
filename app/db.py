@@ -46,10 +46,80 @@ def reset_engine() -> None:
 
 
 def init_db(engine: Engine | None = None) -> None:
-    """Create all tables (idempotent)."""
+    """Create all tables (idempotent) and seed initial demo queue items if empty."""
+    from app.engine.interfaces import ReviewStatus, Technique
     from app.models import entities  # noqa: F401  (register models on Base.metadata)
+    from app.models.entities import RequirementSpec, TestCase
 
-    Base.metadata.create_all(engine or get_engine())
+    eng = engine or get_engine()
+    Base.metadata.create_all(eng)
+
+    with Session(eng) as session:
+        if session.query(TestCase).count() == 0:
+            spec = RequirementSpec(
+                name="pricing.spec.yaml",
+                format="yaml",
+                content="module: pricing_engine\nfunctions:\n  - name: validate_quantity\n",
+            )
+            session.add(spec)
+            session.flush()
+
+            demo_queue = [
+                (
+                    "TC-AI-001",
+                    "inventory_service",
+                    "reserve",
+                    (
+                        "from sut_orderbooker import inventory_service\n\n\n"
+                        "def test_reserve_rolls_back_on_failure():\n"
+                        "    inv = inventory_service.InventoryService()\n"
+                        '    inv.restock("SKU-1", 5)\n'
+                        "    try:\n"
+                        '        inv.reserve("SKU-1", 6)\n'
+                        "    except inventory_service.OutOfStockError:\n"
+                        "        pass\n"
+                        '    assert inv.stock_of("SKU-1") == 5\n'
+                    ),
+                ),
+                (
+                    "TC-AI-002",
+                    "inventory_service",
+                    "release",
+                    (
+                        "from sut_orderbooker import inventory_service\n\n\n"
+                        "def test_release_returns_units():\n"
+                        "    inv = inventory_service.InventoryService()\n"
+                        '    inv.restock("SKU-2", 3)\n'
+                        '    inv.reserve("SKU-2", 2)\n'
+                        '    inv.release("SKU-2", 2)\n'
+                        '    assert inv.stock_of("SKU-2") == 3\n'
+                    ),
+                ),
+                (
+                    "TC-AI-003",
+                    "inventory_service",
+                    "stock_of",
+                    (
+                        "from sut_orderbooker import inventory_service\n\n\n"
+                        "def test_unknown_sku_has_zero_stock():\n"
+                        "    assert inventory_service.InventoryService().stock_of("
+                        '"NOPE") == 0\n'
+                    ),
+                ),
+            ]
+            for test_id, mod, fn, code in demo_queue:
+                session.add(
+                    TestCase(
+                        spec_id=spec.id,
+                        test_id=test_id,
+                        technique=Technique.AI.value,
+                        target_module=mod,
+                        target_function=fn,
+                        code=code,
+                        review_status=ReviewStatus.PENDING_REVIEW.value,
+                    )
+                )
+            session.commit()
 
 
 def get_session() -> Iterator[Session]:
