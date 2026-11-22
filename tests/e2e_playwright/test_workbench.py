@@ -145,3 +145,21 @@ def test_workbench_tab_is_restored_from_url_hash(wb, wb_url):
     wb.goto(f"{wb_url}/#review")
     expect(wb.get_by_test_id("view-review")).to_be_visible()
     expect(wb.get_by_test_id("view-dashboard")).to_be_hidden()
+
+
+def test_workbench_mobile_viewport_responsiveness(wb):
+    """Verify workbench renders and operates cleanly on mobile screen (375x667 iPhone SE)."""
+    wb.set_viewport_size({"width": 375, "height": 667})
+    expect(wb.get_by_test_id("view-dashboard")).to_be_visible()
+    expect(wb.get_by_test_id("kpi-line")).to_contain_text("%")
+
+    # Navigate across tabs on mobile viewport
+    wb.get_by_test_id("tab-generate").click()
+    expect(wb.get_by_test_id("view-generate")).to_be_visible()
+    wb.get_by_test_id("btn-generate-combinatorial").click()
+    expect(wb.get_by_test_id("toast")).to_contain_text("Generated")
+
+    wb.get_by_test_id("tab-execute").click()
+    expect(wb.get_by_test_id("view-execute")).to_be_visible()
+    wb.get_by_test_id("btn-execute").click()
+    expect(wb.get_by_test_id("run-summary")).to_contain_text("risk")
