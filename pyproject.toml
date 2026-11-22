@@ -37,7 +37,11 @@ exclude_lines = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["tests/generated_unit", "tests/e2e_playwright/test_generated_workflows.py"]
+extend-exclude = [
+    "tests/generated_unit",
+    "tests/e2e_playwright/test_generated_workflows.py",
+    "scripts",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
