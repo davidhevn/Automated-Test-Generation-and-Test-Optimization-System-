@@ -34,5 +34,5 @@ ENV PORT=8000
 
 EXPOSE 8000 8080
 
-# Default entrypoint starts AutoTestOpt Workbench & API on port 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Default entrypoint starts AutoTestOpt Workbench & API on dynamic $PORT (Render/Cloud) or 8000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
