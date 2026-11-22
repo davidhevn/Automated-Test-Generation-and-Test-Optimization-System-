@@ -1,0 +1,238 @@
+{
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 1.8,
+  "icons": {
+    "dashboard": {
+      "file": "dashboard.svg",
+      "symbol": "ato-dashboard"
+    },
+    "workbench": {
+      "file": "workbench.svg",
+      "symbol": "ato-workbench"
+    },
+    "specs": {
+      "file": "specs.svg",
+      "symbol": "ato-specs"
+    },
+    "generation": {
+      "file": "generation.svg",
+      "symbol": "ato-generation"
+    },
+    "human-review": {
+      "file": "human-review.svg",
+      "symbol": "ato-human-review"
+    },
+    "prioritized-run": {
+      "file": "prioritized-run.svg",
+      "symbol": "ato-prioritized-run"
+    },
+    "reports": {
+      "file": "reports.svg",
+      "symbol": "ato-reports"
+    },
+    "api-docs": {
+      "file": "api-docs.svg",
+      "symbol": "ato-api-docs"
+    },
+    "test-cases": {
+      "file": "test-cases.svg",
+      "symbol": "ato-test-cases"
+    },
+    "line-coverage": {
+      "file": "line-coverage.svg",
+      "symbol": "ato-line-coverage"
+    },
+    "branch-coverage": {
+      "file": "branch-coverage.svg",
+      "symbol": "ato-branch-coverage"
+    },
+    "coverage": {
+      "file": "coverage.svg",
+      "symbol": "ato-coverage"
+    },
+    "risk-apfd": {
+      "file": "risk-apfd.svg",
+      "symbol": "ato-risk-apfd"
+    },
+    "faults": {
+      "file": "faults.svg",
+      "symbol": "ato-faults"
+    },
+    "strategy": {
+      "file": "strategy.svg",
+      "symbol": "ato-strategy"
+    },
+    "baseline": {
+      "file": "baseline.svg",
+      "symbol": "ato-baseline"
+    },
+    "optimization": {
+      "file": "optimization.svg",
+      "symbol": "ato-optimization"
+    },
+    "compare": {
+      "file": "compare.svg",
+      "symbol": "ato-compare"
+    },
+    "table": {
+      "file": "table.svg",
+      "symbol": "ato-table"
+    },
+    "chart-bar": {
+      "file": "chart-bar.svg",
+      "symbol": "ato-chart-bar"
+    },
+    "chart-line": {
+      "file": "chart-line.svg",
+      "symbol": "ato-chart-line"
+    },
+    "filter": {
+      "file": "filter.svg",
+      "symbol": "ato-filter"
+    },
+    "search": {
+      "file": "search.svg",
+      "symbol": "ato-search"
+    },
+    "sort": {
+      "file": "sort.svg",
+      "symbol": "ato-sort"
+    },
+    "run": {
+      "file": "run.svg",
+      "symbol": "ato-run"
+    },
+    "stop": {
+      "file": "stop.svg",
+      "symbol": "ato-stop"
+    },
+    "pause": {
+      "file": "pause.svg",
+      "symbol": "ato-pause"
+    },
+    "refresh": {
+      "file": "refresh.svg",
+      "symbol": "ato-refresh"
+    },
+    "check": {
+      "file": "check.svg",
+      "symbol": "ato-check"
+    },
+    "passed": {
+      "file": "passed.svg",
+      "symbol": "ato-passed"
+    },
+    "failed": {
+      "file": "failed.svg",
+      "symbol": "ato-failed"
+    },
+    "pending": {
+      "file": "pending.svg",
+      "symbol": "ato-pending"
+    },
+    "skipped": {
+      "file": "skipped.svg",
+      "symbol": "ato-skipped"
+    },
+    "info": {
+      "file": "info.svg",
+      "symbol": "ato-info"
+    },
+    "warning": {
+      "file": "warning.svg",
+      "symbol": "ato-warning"
+    },
+    "download": {
+      "file": "download.svg",
+      "symbol": "ato-download"
+    },
+    "upload": {
+      "file": "upload.svg",
+      "symbol": "ato-upload"
+    },
+    "export": {
+      "file": "export.svg",
+      "symbol": "ato-export"
+    },
+    "file": {
+      "file": "file.svg",
+      "symbol": "ato-file"
+    },
+    "file-code": {
+      "file": "file-code.svg",
+      "symbol": "ato-file-code"
+    },
+    "copy": {
+      "file": "copy.svg",
+      "symbol": "ato-copy"
+    },
+    "settings": {
+      "file": "settings.svg",
+      "symbol": "ato-settings"
+    },
+    "user": {
+      "file": "user.svg",
+      "symbol": "ato-user"
+    },
+    "shield-check": {
+      "file": "shield-check.svg",
+      "symbol": "ato-shield-check"
+    },
+    "chevron-down": {
+      "file": "chevron-down.svg",
+      "symbol": "ato-chevron-down"
+    },
+    "chevron-right": {
+      "file": "chevron-right.svg",
+      "symbol": "ato-chevron-right"
+    },
+    "menu": {
+      "file": "menu.svg",
+      "symbol": "ato-menu"
+    },
+    "close": {
+      "file": "close.svg",
+      "symbol": "ato-close"
+    },
+    "plus": {
+      "file": "plus.svg",
+      "symbol": "ato-plus"
+    },
+    "trash": {
+      "file": "trash.svg",
+      "symbol": "ato-trash"
+    },
+    "edit": {
+      "file": "edit.svg",
+      "symbol": "ato-edit"
+    },
+    "sun": {
+      "file": "sun.svg",
+      "symbol": "ato-sun"
+    },
+    "moon": {
+      "file": "moon.svg",
+      "symbol": "ato-moon"
+    },
+    "layers": {
+      "file": "layers.svg",
+      "symbol": "ato-layers"
+    },
+    "database": {
+      "file": "database.svg",
+      "symbol": "ato-database"
+    },
+    "external-link": {
+      "file": "external-link.svg",
+      "symbol": "ato-external-link"
+    },
+    "history": {
+      "file": "history.svg",
+      "symbol": "ato-history"
+    },
+    "terminal": {
+      "file": "terminal.svg",
+      "symbol": "ato-terminal"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/* Scoped, opt-in tokens. Map into existing design system; no reset. */
+:root {
+  --ato-brand-navy: #0B1220;
+  --ato-brand-blue: #2563EB;
+  --ato-brand-sky: #0EA5E9;
+  --ato-brand-blue-light: #60A5FA;
+  --ato-bg: #F8FAFC;
+  --ato-surface: #FFFFFF;
+  --ato-text: #0F172A;
+  --ato-muted: #475569;
+  --ato-border: #E2E8F0;
+  --ato-primary: #1D4ED8;
+  --ato-on-primary: #FFFFFF;
+  --ato-primary-soft: #EFF6FF;
+  --ato-success: #15803D;
+  --ato-warning: #92400E;
+  --ato-danger: #B91C1C;
+  --ato-info: #0369A1;
+  --ato-focus: #2563EB;
+  --ato-icon-size-sm: 16px;
+  --ato-icon-size: 20px;
+  --ato-icon-size-lg: 24px;
+  --ato-radius-sm: 6px;
+  --ato-radius: 10px;
+  --ato-radius-lg: 14px;
+  --ato-space-unit: 4px;
+}
+[data-theme="dark"], .dark {
+  --ato-bg: #0B1220;
+  --ato-surface: #111D2F;
+  --ato-text: #F8FAFC;
+  --ato-muted: #A6B7CE;
+  --ato-border: #334155;
+  --ato-primary: #60A5FA;
+  --ato-on-primary: #0B1220;
+  --ato-primary-soft: #172B49;
+  --ato-success: #86EFAC;
+  --ato-warning: #FCD34D;
+  --ato-danger: #FCA5A5;
+  --ato-info: #7DD3FC;
+  --ato-focus: #93C5FD;
+}

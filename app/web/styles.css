@@ -1,29 +1,86 @@
-/* AutoTestOpt Workbench (Phase 7B). Colour tokens follow the reference chart palette. */
+/* AutoTestOpt Workbench — Integrated Brand Tokens & Icons (v1.0) */
 :root {
-  --page: #f9f9f7; --surface: #fcfcfb; --card: #ffffff; --line: #e1e0d9;
-  --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
-  --accent: #2a78d6; --accent-ink: #ffffff;
-  --good: #006300; --good-bg: #ecf7ec; --bad: #b42318; --bad-bg: #fdecea;
-  --warn-bg: #fff6e0; --warn-ink: #7a4b00;
+  /* AutoTestOpt Brand Tokens */
+  --ato-brand-navy: #0B1220;
+  --ato-brand-blue: #2563EB;
+  --ato-brand-sky: #0EA5E9;
+  --ato-brand-blue-light: #60A5FA;
+  --ato-bg: #F8FAFC;
+  --ato-surface: #FFFFFF;
+  --ato-text: #0F172A;
+  --ato-muted: #475569;
+  --ato-border: #E2E8F0;
+  --ato-primary: #1D4ED8;
+  --ato-on-primary: #FFFFFF;
+  --ato-primary-soft: #EFF6FF;
+  --ato-success: #15803D;
+  --ato-warning: #92400E;
+  --ato-danger: #B91C1C;
+  --ato-info: #0369A1;
+  --ato-focus: #2563EB;
+  --ato-icon-size-sm: 16px;
+  --ato-icon-size: 20px;
+  --ato-icon-size-lg: 24px;
+  --ato-radius-sm: 6px;
+  --ato-radius: 10px;
+  --ato-radius-lg: 14px;
+  --ato-space-unit: 4px;
+
+  /* Semantic UI mappings */
+  --page: var(--ato-bg); --surface: var(--ato-surface); --card: #ffffff; --line: var(--ato-border);
+  --ink: var(--ato-text); --ink2: var(--ato-muted); --muted: #898781;
+  --accent: var(--ato-brand-blue); --accent-ink: #ffffff;
+  --good: var(--ato-success); --good-bg: #ecf7ec; --bad: var(--ato-danger); --bad-bg: #fdecea;
+  --warn-bg: #fff6e0; --warn-ink: var(--ato-warning);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+[data-theme="dark"], .dark {
+  --ato-bg: #0B1220;
+  --ato-surface: #111D2F;
+  --ato-text: #F8FAFC;
+  --ato-muted: #A6B7CE;
+  --ato-border: #334155;
+  --ato-primary: #60A5FA;
+  --ato-on-primary: #0B1220;
+  --ato-primary-soft: #172B49;
+  --ato-success: #86EFAC;
+  --ato-warning: #FCD34D;
+  --ato-danger: #FCA5A5;
+  --ato-info: #7DD3FC;
+  --ato-focus: #93C5FD;
+}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink);
        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1 { font-size: 22px; margin: 0 0 16px; }
-h2 { font-size: 15px; margin: 0 0 12px; }
+h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
 .muted { color: var(--muted); }
 
+/* Icons & Brand Asset Classes */
+.ato-icon {
+  width: var(--ato-icon-size, 20px);
+  height: var(--ato-icon-size, 20px);
+  flex: 0 0 auto;
+  vertical-align: middle;
+  display: inline-block;
+  stroke-width: 1.8;
+}
+.ato-icon--sm { width: 16px; height: 16px; }
+.ato-icon--lg { width: 24px; height: 24px; }
+.ato-brand-logo { display: block; width: auto; height: 30px; max-width: 100%; object-fit: contain; }
+
 .topbar { display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-          padding: 10px 24px; background: #111827; color: #fff; }
-.brand { font-weight: 700; font-size: 16px; }
-.brand span { font-weight: 400; color: #9ca3af; }
+          padding: 10px 24px; background: #0B1220; color: #fff; }
+.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.brand-suffix { font-weight: 400; color: #9ca3af; font-size: 13.5px; border-left: 1px solid #334155; padding-left: 8px; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .tabs button { background: none; border: 0; color: #d1d5db; padding: 8px 12px;
-               border-radius: 6px; cursor: pointer; font: inherit; }
-.tabs button[aria-selected="true"] { background: #374151; color: #fff; }
-.docs-link { color: #d1d5db; text-decoration: none; }
-.docs-link:hover { text-decoration: underline; }
+               border-radius: 6px; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 7px; }
+.tabs button[aria-selected="true"] { background: #1E293B; color: #fff; }
+.docs-link { color: #d1d5db; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.docs-link:hover { text-decoration: underline; color: #fff; }
 .pill { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px;
         background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
 
@@ -41,14 +98,16 @@ main { max-width: 1240px; margin: 24px auto; padding: 0 16px; }
         gap: 12px; margin-bottom: 16px; }
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
        padding: 14px 16px; display: flex; flex-direction: column; }
+.kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .kpi-label { color: var(--ink2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.kpi-icon { color: var(--ato-brand-blue); opacity: 0.85; }
 .kpi-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kpi-delta { font-size: 12px; color: var(--good); min-height: 18px; }
 
 .chart-wrap { position: relative; height: 280px; min-width: 0; }
-details summary { cursor: pointer; color: var(--ink2); margin-top: 8px; font-size: 13px; }
+details summary { cursor: pointer; color: var(--ink2); margin-top: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
 
-button, .button { display: inline-block; padding: 7px 14px; border: 1px solid var(--line);
+button, .button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line);
   border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer;
   text-decoration: none; }
 button:disabled, .button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
@@ -92,7 +151,7 @@ pre.diff { background: var(--surface); border: 1px solid var(--line); border-rad
            padding: 8px; max-height: 220px; overflow: auto; margin: 6px 0 0; }
 .diff .add { color: var(--good); } .diff .del { color: var(--bad); }
 
-.toast { position: fixed; right: 24px; bottom: 24px; background: #111827; color: #fff;
+.toast { position: fixed; right: 24px; bottom: 24px; background: #0B1220; color: #fff;
          padding: 10px 16px; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.2); z-index: 200; }
 button[aria-pressed="true"] { background: #eef4fc; border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .queue li button .status { align-self: flex-start; }
@@ -117,6 +176,7 @@ button[aria-pressed="true"] { background: #eef4fc; border-color: var(--accent); 
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   }
   .brand { grid-area: brand; font-size: 15px; }
+  .ato-brand-logo { height: 26px; }
   .docs-link { grid-area: docs; font-size: 13px; align-self: center; }
   .tabs {
     grid-area: tabs;

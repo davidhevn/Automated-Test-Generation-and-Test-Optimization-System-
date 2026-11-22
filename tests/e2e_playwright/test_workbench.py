@@ -163,3 +163,24 @@ def test_workbench_mobile_viewport_responsiveness(wb):
     expect(wb.get_by_test_id("view-execute")).to_be_visible()
     wb.get_by_test_id("btn-execute").click()
     expect(wb.get_by_test_id("run-summary")).to_contain_text("risk")
+
+
+def test_workbench_brand_identity_and_assets(wb, wb_url):
+    """Verify brand identity logo, favicon, metadata, and SVG sprite assets load correctly."""
+    assert "AutoTestOpt | Software Testing Workbench" in wb.title()
+    desc = wb.locator('meta[name="description"]').get_attribute("content")
+    assert "Generate, review, prioritize and measure software test suites." in (desc or "")
+
+    logo = wb.locator(".ato-brand-logo")
+    expect(logo).to_be_visible()
+    expect(logo).to_have_attribute("alt", "AutoTestOpt")
+
+    sprite_res = wb.request.get(f"{wb_url}/brand/icons/sprite.svg")
+    assert sprite_res.status == 200
+
+    fav_res = wb.request.get(f"{wb_url}/brand/favicon/favicon.svg")
+    assert fav_res.status == 200
+
+    icons = wb.locator("svg.ato-icon")
+    assert icons.count() >= 10
+    expect(icons.first).to_have_attribute("aria-hidden", "true")

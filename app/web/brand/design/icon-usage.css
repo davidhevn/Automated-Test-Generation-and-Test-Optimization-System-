@@ -1,0 +1,6 @@
+/* Example classes; adopt existing patterns where possible. */
+.ato-icon { width: var(--ato-icon-size, 20px); height: var(--ato-icon-size, 20px); flex: 0 0 auto; vertical-align: middle; }
+.ato-icon--sm { width: 16px; height: 16px; }
+.ato-icon--lg { width: 24px; height: 24px; }
+.ato-brand-logo { display: block; width: auto; height: 32px; max-width: 100%; }
+.ato-icon-button:focus-visible { outline: 2px solid var(--ato-focus); outline-offset: 3px; }
