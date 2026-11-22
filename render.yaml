@@ -1,0 +1,22 @@
+# Render Blueprint Configuration (Render.yaml)
+# AutoTestOpt - Automated Test Generation and Test Optimization System (Group 5 / Topic 5)
+# Free Tier Deployment Blueprint
+
+services:
+  # Main Service: AutoTestOpt Web Workbench SPA + REST API + WebSocket
+  - type: web
+    name: autotestopt-system
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: mock
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////app/data/autotestopt.db
