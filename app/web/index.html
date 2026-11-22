@@ -3,22 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AutoTestOpt Workbench</title>
+  <title>AutoTestOpt | Software Testing Workbench</title>
+  <meta name="description" content="Generate, review, prioritize and measure software test suites.">
+
+  <!-- Identity & Favicons -->
+  <link rel="icon" type="image/svg+xml" href="/brand/favicon/favicon.svg">
+  <link rel="alternate icon" href="/brand/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon/apple-touch-icon.png">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AutoTestOpt | Software Testing Workbench">
+  <meta property="og:description" content="Generate, review, prioritize and measure software test suites.">
+  <meta property="og:image" content="/brand/logo/social-preview-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AutoTestOpt | Software Testing Workbench">
+  <meta name="twitter:description" content="Generate, review, prioritize and measure software test suites.">
+  <meta name="twitter:image" content="/brand/logo/social-preview-1200x630.png">
+
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">AutoTestOpt <span>Workbench</span></div>
+    <div class="brand">
+      <img src="/brand/logo/autotestopt-primary-dark.svg" alt="AutoTestOpt" class="ato-brand-logo" height="30">
+      <span class="brand-suffix">Workbench</span>
+    </div>
     <nav class="tabs" role="tablist" aria-label="Workbench sections">
-      <button role="tab" data-view="dashboard" data-testid="tab-dashboard" aria-selected="true">Dashboard</button>
-      <button role="tab" data-view="generate" data-testid="tab-generate">Specs &amp; Generation</button>
-      <button role="tab" data-view="review" data-testid="tab-review">Human Review <span class="pill" data-testid="review-count">0</span></button>
-      <button role="tab" data-view="execute" data-testid="tab-execute">Prioritized Run</button>
-      <button role="tab" data-view="reports" data-testid="tab-reports">Reports</button>
+      <button role="tab" data-view="dashboard" data-testid="tab-dashboard" aria-selected="true">
+        <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-dashboard"></use></svg>
+        <span>Dashboard</span>
+      </button>
+      <button role="tab" data-view="generate" data-testid="tab-generate">
+        <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-specs"></use></svg>
+        <span>Specs &amp; Generation</span>
+      </button>
+      <button role="tab" data-view="review" data-testid="tab-review">
+        <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-human-review"></use></svg>
+        <span>Human Review</span> <span class="pill" data-testid="review-count">0</span>
+      </button>
+      <button role="tab" data-view="execute" data-testid="tab-execute">
+        <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-prioritized-run"></use></svg>
+        <span>Prioritized Run</span>
+      </button>
+      <button role="tab" data-view="reports" data-testid="tab-reports">
+        <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-reports"></use></svg>
+        <span>Reports</span>
+      </button>
     </nav>
-    <a class="docs-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+    <a class="docs-link" href="/docs" target="_blank" rel="noopener">
+      <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-api-docs"></use></svg>
+      <span>API docs</span>
+    </a>
   </header>
 
   <div class="demo-banner" data-testid="demo-banner" hidden>
@@ -30,22 +68,60 @@
     <section id="view-dashboard" class="view" data-testid="view-dashboard">
       <h1>Dashboard</h1>
       <div class="kpis">
-        <div class="kpi"><span class="kpi-label">Test cases</span><span class="kpi-value" data-testid="kpi-total-tests">–</span></div>
-        <div class="kpi"><span class="kpi-label">Line coverage</span><span class="kpi-value" data-testid="kpi-line">–</span><span class="kpi-delta" data-testid="kpi-line-delta"></span></div>
-        <div class="kpi"><span class="kpi-label">Branch coverage</span><span class="kpi-value" data-testid="kpi-branch">–</span><span class="kpi-delta" data-testid="kpi-branch-delta"></span></div>
-        <div class="kpi"><span class="kpi-label">APFD (risk)</span><span class="kpi-value" data-testid="kpi-apfd">–</span></div>
-        <div class="kpi"><span class="kpi-label">Faults detected</span><span class="kpi-value" data-testid="kpi-faults">–</span></div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span class="kpi-label">Test cases</span>
+            <svg class="ato-icon ato-icon--sm kpi-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-test-cases"></use></svg>
+          </div>
+          <span class="kpi-value" data-testid="kpi-total-tests">–</span>
+        </div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span class="kpi-label">Line coverage</span>
+            <svg class="ato-icon ato-icon--sm kpi-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-line-coverage"></use></svg>
+          </div>
+          <span class="kpi-value" data-testid="kpi-line">–</span>
+          <span class="kpi-delta" data-testid="kpi-line-delta"></span>
+        </div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span class="kpi-label">Branch coverage</span>
+            <svg class="ato-icon ato-icon--sm kpi-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-branch-coverage"></use></svg>
+          </div>
+          <span class="kpi-value" data-testid="kpi-branch">–</span>
+          <span class="kpi-delta" data-testid="kpi-branch-delta"></span>
+        </div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span class="kpi-label">APFD (risk)</span>
+            <svg class="ato-icon ato-icon--sm kpi-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-risk-apfd"></use></svg>
+          </div>
+          <span class="kpi-value" data-testid="kpi-apfd">–</span>
+        </div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <span class="kpi-label">Faults detected</span>
+            <svg class="ato-icon ato-icon--sm kpi-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-faults"></use></svg>
+          </div>
+          <span class="kpi-value" data-testid="kpi-faults">–</span>
+        </div>
       </div>
       <div class="grid2">
         <div class="card">
-          <h2>Coverage before vs after optimization</h2>
+          <h2>
+            <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-compare"></use></svg>
+            <span>Coverage before vs after optimization</span>
+          </h2>
           <div class="chart-wrap"><canvas id="chart-coverage" aria-label="Coverage chart" role="img"></canvas></div>
-          <details><summary>Show as table</summary><div class="tablewrap"><table class="table" data-testid="coverage-table"></table></div></details>
+          <details><summary><svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-table"></use></svg> <span>Show as table</span></summary><div class="tablewrap"><table class="table" data-testid="coverage-table"></table></div></details>
         </div>
         <div class="card">
-          <h2>Fault detection by strategy (APFD)</h2>
+          <h2>
+            <svg class="ato-icon" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-chart-line"></use></svg>
+            <span>Fault detection by strategy (APFD)</span>
+          </h2>
           <div class="chart-wrap"><canvas id="chart-apfd" aria-label="APFD chart" role="img"></canvas></div>
-          <details><summary>Show as table</summary><div class="tablewrap"><table class="table" data-testid="apfd-table"></table></div></details>
+          <details><summary><svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-table"></use></svg> <span>Show as table</span></summary><div class="tablewrap"><table class="table" data-testid="apfd-table"></table></div></details>
         </div>
       </div>
     </section>
@@ -59,8 +135,14 @@
           <label class="file">Load file <input type="file" accept=".yaml,.yml,.json" data-testid="spec-file"></label>
           <textarea id="spec-text" class="code" rows="16" spellcheck="false" data-testid="spec-text"></textarea>
           <div class="row">
-            <button class="primary" data-testid="btn-generate-combinatorial">Generate EP / BVA / DT</button>
-            <button data-testid="btn-generate-ai">Generate with AI → review</button>
+            <button class="primary" data-testid="btn-generate-combinatorial">
+              <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-generation"></use></svg>
+              <span>Generate EP / BVA / DT</span>
+            </button>
+            <button data-testid="btn-generate-ai">
+              <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-specs"></use></svg>
+              <span>Generate with AI → review</span>
+            </button>
           </div>
         </div>
         <div class="card">
@@ -89,10 +171,19 @@
           <textarea id="review-code" class="code" rows="14" spellcheck="false" data-testid="review-code" disabled></textarea>
           <details data-testid="review-diff-wrap"><summary>Changes vs AI original</summary><pre class="diff" data-testid="review-diff"></pre></details>
           <div class="row">
-            <button class="primary" data-testid="btn-approve" disabled>Approve</button>
-            <button data-testid="btn-save-approve" disabled>Save edit &amp; approve</button>
+            <button class="primary" data-testid="btn-approve" disabled>
+              <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-check"></use></svg>
+              <span>Approve</span>
+            </button>
+            <button data-testid="btn-save-approve" disabled>
+              <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-edit"></use></svg>
+              <span>Save edit &amp; approve</span>
+            </button>
             <input id="reject-reason" placeholder="Reason for rejection" data-testid="reject-reason">
-            <button class="danger" data-testid="btn-reject" disabled>Reject</button>
+            <button class="danger" data-testid="btn-reject" disabled>
+              <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-close"></use></svg>
+              <span>Reject</span>
+            </button>
           </div>
         </div>
       </div>
@@ -102,7 +193,9 @@
     <section id="view-execute" class="view" data-testid="view-execute" hidden>
       <h1>Prioritized Run</h1>
       <div class="card row">
-        <label>Strategy
+        <label>
+          <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-strategy"></use></svg>
+          <span>Strategy</span>
           <select id="strategy" data-testid="strategy-select">
             <option value="risk">risk — R(t) = αD + βC + γF + δU</option>
             <option value="greedy">greedy — additional coverage</option>
@@ -110,7 +203,10 @@
             <option value="original">original order</option>
           </select>
         </label>
-        <button class="primary" data-testid="btn-execute">Run suite</button>
+        <button class="primary" data-testid="btn-execute">
+          <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-run"></use></svg>
+          <span>Run suite</span>
+        </button>
         <span class="muted" data-testid="run-summary"></span>
       </div>
       <div class="tablewrap"><table class="table" data-testid="run-table">
@@ -126,8 +222,14 @@
         <p>Export the Test Summary Report of the latest run (IEEE 829 structure, coverage and APFD charts).</p>
         <p data-testid="report-run">No run yet.</p>
         <div class="row">
-          <a class="button primary" data-testid="btn-report-html" aria-disabled="true">Export HTML</a>
-          <a class="button" data-testid="btn-report-md" aria-disabled="true">Export Markdown</a>
+          <a class="button primary" data-testid="btn-report-html" aria-disabled="true">
+            <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-export"></use></svg>
+            <span>Export HTML</span>
+          </a>
+          <a class="button" data-testid="btn-report-md" aria-disabled="true">
+            <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-download"></use></svg>
+            <span>Export Markdown</span>
+          </a>
         </div>
       </div>
     </section>
