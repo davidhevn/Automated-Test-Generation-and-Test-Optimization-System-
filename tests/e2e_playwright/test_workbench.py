@@ -163,4 +163,3 @@ def test_workbench_mobile_viewport_responsiveness(wb):
     expect(wb.get_by_test_id("view-execute")).to_be_visible()
     wb.get_by_test_id("btn-execute").click()
     expect(wb.get_by_test_id("run-summary")).to_contain_text("risk")
-
