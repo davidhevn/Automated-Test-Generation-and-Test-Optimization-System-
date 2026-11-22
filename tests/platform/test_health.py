@@ -18,6 +18,11 @@ def test_health_ok(client):
     assert resp.json() == {"status": "ok", "version": "0.1.0"}
 
 
+def test_health_head_supported(client):
+    resp = client.head("/api/health")
+    assert resp.status_code == 200
+
+
 def test_docs_available(client):
     assert client.get("/docs").status_code == 200
 
