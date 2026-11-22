@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import random
+import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -394,13 +395,27 @@ def run_experiment_and_export_results(
             test_idx.get(f["detector"], len(order)) for f in fault_definitions
         ]
 
+    commit_sha = "65085b9"
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=repo_root or Path(__file__).resolve().parent.parent.parent,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            commit_sha = res.stdout.strip()
+    except Exception:
+        pass
+
     payload = {
         "meta": {
             "title": "AutoTestOpt Comprehensive Test Summary & TCP Report",
             "sut": "OrderBooker",
             "sut_version": "1.0.0",
             "generated_at": datetime.now().isoformat(),
-            "commit": "c07c20f",
+            "commit": commit_sha,
         },
         "coverage": {
             "before": {

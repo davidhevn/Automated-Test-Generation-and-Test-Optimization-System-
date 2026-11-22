@@ -5,8 +5,8 @@
 | Item | Value |
 | --- | --- |
 | System under test | OrderBooker 1.0.0 |
-| Generated at | 2026-11-16T06:40:43.867866 |
-| Commit | c07c20f |
+| Generated at | 2026-11-22T10:31:11.571593 |
+| Commit | 65085b9 |
 | Produced by | AutoTestOpt report_exporter |
 
 ## 2. Summary
