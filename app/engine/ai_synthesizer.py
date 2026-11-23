@@ -210,13 +210,20 @@ class AITestSynthesizer:
 
         # Strip markdown fences if LLM wrapped output in ```python ... ```
         clean_code = raw_code.strip()
-        if clean_code.startswith("```"):
-            lines = clean_code.splitlines()
-            if lines[0].startswith("```"):
-                lines = lines[1:]
-            if lines and lines[-1].startswith("```"):
-                lines = lines[:-1]
-            clean_code = "\n".join(lines).strip()
+        if "```" in clean_code:
+            parts = clean_code.split("```")
+            if len(parts) >= 3:
+                block = parts[1]
+                if block.startswith("python"):
+                    block = block[6:]
+                elif block.startswith("py"):
+                    block = block[2:]
+                clean_code = block.strip()
+            elif clean_code.startswith("```"):
+                lines = clean_code.splitlines()[1:]
+                if lines and lines[-1].startswith("```"):
+                    lines = lines[:-1]
+                clean_code = "\n".join(lines).strip()
 
         # AST Safety and Syntax Validation
         self.guard.validate(clean_code)

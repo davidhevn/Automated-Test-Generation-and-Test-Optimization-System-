@@ -109,8 +109,13 @@ def get_dashboard(
     stmt = select(TestCase).where(TestCase.review_status == ReviewStatus.PENDING_REVIEW.value)
     actual_pending = len(list(session.scalars(stmt).all()))
 
+    total_db_tests = session.query(TestCase).count()
+    # Baseline tests from results.json (105). Tests added to TestCase table update in real time.
+    added_tests = max(0, total_db_tests - 3) if total_db_tests >= 3 else 0
+    total_tests_dynamic = results["execution"]["total"] + added_tests
+
     kpis = DashboardKPIs(
-        total_tests=results["execution"]["total"],
+        total_tests=total_tests_dynamic,
         faults_detected=sum(1 for f in results["faults"] if f.get("detected")),
         faults_total=len(results["faults"]),
         pending_reviews=actual_pending if actual_pending > 0 else 0,

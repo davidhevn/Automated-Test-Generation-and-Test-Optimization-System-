@@ -108,15 +108,21 @@ const DEMO = {
       random: [5, 9, 12, 20, 31, 40, 49, 58, 63, 70, 74, 80, 86, 95, 101, 110, 116, 120, 129, 133],
       original: [23, 30, 41, 47, 52, 60, 66, 71, 79, 82, 88, 92, 99, 104, 111, 118, 122, 128, 131, 136],
     };
+    const dynamicAdded = (state.generated || []).length + (state.queue || []).length;
     return {
-      kpis: { total_tests: 140, faults_detected: 19, faults_total: 20, pending_reviews: 3 },
+      kpis: {
+        total_tests: 140 + dynamicAdded,
+        faults_detected: 19,
+        faults_total: 20,
+        pending_reviews: (state.queue || []).filter((q) => q.review_status === "PENDING_REVIEW").length || 3,
+      },
       coverage: {
         before: { label: "Baseline manual (18 tests)", total: { line: 50.0, branch: 33.0 },
           modules: Object.fromEntries(MODULES.map((m, i) => [m, { line: 40 + 5 * i, branch: 25 + 4 * i }])) },
         after: { label: "Optimized suite", total: { line: 92.0, branch: 86.0 },
           modules: Object.fromEntries(MODULES.map((m, i) => [m, { line: 90 + i, branch: 82 + 2 * i }])) },
       },
-      prioritization: { n_tests: 140, n_faults: 20, first_fault_positions: positions,
+      prioritization: { n_tests: 140 + dynamicAdded, n_faults: 20, first_fault_positions: positions,
         apfd: { risk: 0.887, greedy: 0.682, random: 0.476, original: 0.428 } },
     };
   },
@@ -134,7 +140,7 @@ const DEMO = {
       t("TC-DT-PRI-002", "DT", "calculate_discount", { tier: "GOLD", coupon: "VIP20", is_flash_sale: true }, 0.3),
     ] };
   },
-  ai: () => ({ queued: 3 }),
+  ai: () => ({ queued: 1 }),
   queue() {
     const code = (name, body) => `from sut_orderbooker import inventory_service\n\n\ndef ${name}():\n${body}\n`;
     return [
@@ -353,18 +359,27 @@ async function uploadSpec() {
   return spec;
 }
 
+async function refreshDashboard() {
+  try {
+    const d = await call("GET", "/dashboard", null, DEMO.dashboard);
+    renderDashboard(d);
+  } catch { /* offline fallback */ }
+}
+
 async function generateCombinatorial() {
   const spec = await uploadSpec();
   const res = await call("POST", "/generate/combinatorial", { spec_id: spec.id }, DEMO.combinatorial);
   renderGenerated(res.tests || []);
   toast(`Generated ${res.tests?.length ?? 0} test cases (EP / BVA / DT).`);
+  await refreshDashboard();
 }
 
 async function generateAI() {
   const spec = await uploadSpec();
   const res = await call("POST", "/generate/ai", { spec_id: spec.id }, DEMO.ai);
-  toast(`${res.queued ?? "New"} AI tests are waiting for human review.`);
+  toast(`${res.queued ?? "New"} AI test is waiting for human review.`);
   await loadQueue();
+  await refreshDashboard();
   showView("review");
 }
 
@@ -456,6 +471,7 @@ async function review(action) {
   Object.assign(item, updated);
   selectItem(item.id);
   updateReviewCount();
+  await refreshDashboard();
   toast(`${item.test_id}: ${item.review_status}`);
 }
 
@@ -475,6 +491,7 @@ async function execute() {
         el("td", {}, el("span", { class: `status ${r.status}` }, r.status)),
         el("td", { class: "num" }, r.duration_ms ?? "–"))));
     renderReports();
+    await refreshDashboard();
     toast(`Run #${run.run_id} finished (${run.strategy}).`);
   } finally {
     byId("btn-execute").disabled = false;
