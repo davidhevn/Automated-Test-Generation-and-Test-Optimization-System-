@@ -226,3 +226,99 @@ def test_websocket_execution_stream(client):
         ws.send_text("ping")
         resp = ws.receive_text()
         assert resp == "pong"
+
+
+def test_api_execute_captures_real_failure_when_test_edited_to_fail(client):
+    # Upload spec
+    spec_resp = client.post(
+        "/api/specs",
+        json={"name": "test_failure.yaml", "format": "yaml", "content": SAMPLE_SPEC},
+    )
+    spec_id = spec_resp.json()["id"]
+
+    # Generate AI test
+    ai_resp = client.post("/api/generate/ai", json={"spec_id": spec_id})
+    assert ai_resp.status_code == 200
+
+    # Get queue
+    queue_resp = client.get("/api/review/queue")
+    items = queue_resp.json()
+    assert len(items) > 0
+    target_item = items[0]
+
+    # Deliberately inject a failing assertion
+    failing_code = (
+        "from sut_orderbooker import pricing_engine\n\n"
+        "def test_intentional_failure():\n"
+        "    assert pricing_engine.validate_quantity(50) == 999\n"
+    )
+    edit_resp = client.post(
+        f"/api/review/{target_item['id']}/edit",
+        json={"reviewer": "davidhe", "code": failing_code},
+    )
+    assert edit_resp.status_code == 200
+    assert edit_resp.json()["review_status"] == "APPROVED"
+
+    # Execute prioritized suite
+    exec_resp = client.post("/api/execute", json={"strategy": "risk"})
+    assert exec_resp.status_code == 200
+    exec_data = exec_resp.json()
+
+    # Verify that real execution marked the edited test as failed
+    assert exec_data["failed"] >= 1
+    failed_rows = [r for r in exec_data["order"] if r["test_id"] == target_item["test_id"]]
+    assert len(failed_rows) == 1
+    failed_row = failed_rows[0]
+    assert failed_row["status"] == "failed"
+    assert "AssertionError" in (failed_row["error"] or "")
+
+
+def test_ai_generation_respects_yaml_spec_and_functions(client):
+    custom_spec = """module: pricing_engine
+functions:
+  - name: validate_quantity
+    params:
+      - {name: qty, type: int, min: 1, max: 500, step: 1}
+    raises: {exception: InvalidQuantityError, when: out_of_range}
+    returns: {echo: qty}
+  - name: calculate_discount
+    params:
+      - {name: tier, type: enum, values: [STANDARD, SILVER, GOLD]}
+      - {name: coupon, type: enum, values: [NONE, WELCOME10, VIP20]}
+      - {name: is_flash_sale, type: bool}
+    decision_table:
+      conditions: [tier, coupon, is_flash_sale]
+      rules:
+        - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: false}, expect: 0.20}
+        - {when: {tier: GOLD, coupon: VIP20, is_flash_sale: true}, expect: 0.30}
+"""
+    spec_resp = client.post(
+        "/api/specs",
+        json={"name": "custom_500.yaml", "format": "yaml", "content": custom_spec},
+    )
+    assert spec_resp.status_code in (200, 201)
+    spec_id = spec_resp.json()["id"]
+
+    ai_resp = client.post("/api/generate/ai", json={"spec_id": spec_id})
+    assert ai_resp.status_code == 200
+    assert ai_resp.json()["queued"] == 2
+
+    queue_resp = client.get("/api/review/queue")
+    assert queue_resp.status_code == 200
+    items = queue_resp.json()
+
+    # Find the newly generated tests
+    qty_tests = [i for i in items if i["target_function"] == "validate_quantity"]
+    discount_tests = [i for i in items if i["target_function"] == "calculate_discount"]
+
+    assert len(qty_tests) >= 1
+    assert len(discount_tests) >= 1
+
+    latest_qty = qty_tests[0]
+    assert "500" in latest_qty["code"]
+    assert "calculate_discount" not in latest_qty["code"]
+
+    latest_discount = discount_tests[0]
+    assert "calculate_discount" in latest_discount["code"]
+    assert "validate_quantity" not in latest_discount["code"]
+

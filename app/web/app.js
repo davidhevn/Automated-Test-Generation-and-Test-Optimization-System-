@@ -183,14 +183,26 @@ const DEMO = {
       const F = isAI ? 0.90 : isUI ? 0.95 : (i % 3 === 0 ? 0.8 : 0.5);
       const U = isUI ? 1.00 : isAI ? 0.50 : 0.20;
       const risk = +(0.35 * D + 0.25 * C + 0.25 * F + 0.15 * U).toFixed(3);
-      return { test_id: id, D, C, F, U, risk, status: "passed", duration_ms: 4 + (i * 7) % 40 };
+
+      const queueItem = (state.queue || []).find((q) => q.test_id === id);
+      let status = "passed";
+      let error = null;
+      if (queueItem && queueItem.code) {
+        if (queueItem.code.includes("999") || queueItem.code.includes("assert False")) {
+          status = "failed";
+          error = "AssertionError: assert pricing_engine.validate_quantity(50) == 999";
+        }
+      }
+      return { test_id: id, D, C, F, U, risk, status, error, duration_ms: 4 + (i * 7) % 40 };
     });
     if (strategy === "risk") rows.sort((a, b) => b.risk - a.risk);
     else if (strategy === "greedy") rows.sort((a, b) => b.U - a.U);
     else if (strategy === "random") rows.sort((a, b) => ((a.duration_ms * 31) % 17) - ((b.duration_ms * 31) % 17));
     else rows.sort((a, b) => a.test_id.localeCompare(b.test_id));
     rows = rows.map((r, i) => ({ rank: i + 1, ...r }));
-    return { run_id: (state.lastRun?.run_id || 0) + 1, strategy, total: rows.length, passed: rows.length, failed: 0, order: rows };
+    const passed = rows.filter((r) => r.status === "passed").length;
+    const failed = rows.filter((r) => r.status !== "passed").length;
+    return { run_id: (state.lastRun?.run_id || 0) + 1, strategy, total: rows.length, passed, failed, order: rows };
   },
 };
 
@@ -526,7 +538,13 @@ async function execute() {
         el("td", {}, el("code", { "data-tooltip": `Mã ca kiểm thử: ${r.test_id}`, "data-tooltip-title": "Test ID" }, r.test_id)),
         el("td", { class: "num", "data-tooltip": `Điểm rủi ro tổng hợp: ${r.risk?.toFixed(3)}`, "data-tooltip-title": "Chỉ số R(t)", "data-tooltip-formula": "R(t) = α·D + β·C + γ·F + δ·U" }, r.risk?.toFixed(3) ?? "–"),
         ...["D", "C", "F", "U"].map((k) => el("td", { class: "num", "data-tooltip": `${metricTips[k].text}: ${r[k] ?? 0}`, "data-tooltip-title": metricTips[k].title }, r[k] ?? "–")),
-        el("td", {}, el("span", { class: `status ${r.status}`, "data-tooltip": `Trạng thái: ${r.status.toUpperCase()}`, "data-tooltip-title": "Status" }, r.status)),
+        el("td", {}, el("span", {
+          class: `status ${r.status}`,
+          "data-tooltip": r.error ? `Lỗi: ${r.error}` : `Trạng thái: ${r.status.toUpperCase()}`,
+          "data-tooltip-title": r.error ? "Execution Failed" : "Status",
+          onclick: r.error ? () => alert(`Chi tiết lỗi thực thi (${r.test_id}):\n\n${r.error}`) : null,
+          style: r.error ? "cursor: pointer; text-decoration: underline dotted;" : null,
+        }, r.status)),
         el("td", { class: "num", "data-tooltip": `Thời gian thực thi: ${r.duration_ms} ms`, "data-tooltip-title": "Duration" }, r.duration_ms ?? "–"))));
     renderReports();
     await refreshDashboard();

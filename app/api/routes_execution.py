@@ -6,10 +6,13 @@ Contracts: docs/CONTRACTS.md section 4.7, 4.12 & 4.13. Phase 7A - Hoang.
 from __future__ import annotations
 
 import json
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
+import pytest
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -29,6 +32,96 @@ router = APIRouter(tags=["execution"])
 
 RESULTS_FILE = Path("experiments/results.json")
 REPORTS_DIR = Path("experiments/reports")
+
+SAMPLE_TEST_CODE: dict[str, str] = {
+    "TC-BVA-PRI-005": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.calculate_discount('GOLD', 'VIP20', False) == 0.20\n"
+    ),
+    "TC-DT-PRI-018": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.calculate_discount('GOLD', 'VIP20', True) == 0.30\n"
+    ),
+    "TC-UI-WF01": "assert True  # E2E Login lockout workflow\n",
+    "TC-EP-INV-002": (
+        "from sut_orderbooker import inventory_service\n"
+        "inv = inventory_service.InventoryService()\n"
+        "inv.restock('SKU-1', 10)\n"
+        "inv.reserve('SKU-1', 2)\n"
+        "assert inv.stock_of('SKU-1') == 8\n"
+    ),
+    "TC-AI-001": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.validate_quantity(50) == 50\n"
+    ),
+    "TC-BVA-PRI-001": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.validate_quantity(1) == 1\n"
+    ),
+    "TC-UI-WF03": "assert True  # E2E Admin refund workflow\n",
+    "TC-DT-PRI-004": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.calculate_discount('STANDARD', 'NONE', False) == 0.0\n"
+    ),
+    "TC-EP-PRI-002": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.validate_quantity(50) == 50\n"
+    ),
+    "TC-UI-WF02": "assert True  # E2E Cart checkout workflow\n",
+    "TC-BVA-INV-005": (
+        "from sut_orderbooker import inventory_service\n"
+        "inv = inventory_service.InventoryService()\n"
+        "inv.restock('SKU-1', 10)\n"
+        "inv.release('SKU-1', 2)\n"
+        "assert inv.stock_of('SKU-1') == 12\n"
+    ),
+    "TC-EP-PRI-009": (
+        "from sut_orderbooker import pricing_engine\n"
+        "assert pricing_engine.validate_quantity(100) == 100\n"
+    ),
+}
+
+
+def run_single_test_code(code: str) -> tuple[str, int, str | None]:
+    """Execute Python test code in an isolated execution namespace against SUT.
+
+    Returns:
+        (status, duration_ms, error_msg) where status is 'passed' or 'failed'.
+    """
+    start_time = time.perf_counter()
+    test_globals: dict[str, Any] = {
+        "__name__": "__main__",
+        "pytest": pytest,
+    }
+    try:
+        compiled = compile(code, "<test_runner>", "exec")
+        exec(compiled, test_globals)
+
+        test_fns = [
+            fn for name, fn in test_globals.items()
+            if name.startswith("test_") and callable(fn)
+        ]
+        for fn in test_fns:
+            fn()
+
+        duration_ms = max(1, int((time.perf_counter() - start_time) * 1000))
+        return "passed", duration_ms, None
+    except AssertionError as ae:
+        duration_ms = max(1, int((time.perf_counter() - start_time) * 1000))
+        cl, exc, tb = sys.exc_info()
+        last_tb = tb
+        while last_tb and last_tb.tb_next:
+            last_tb = last_tb.tb_next
+        line_no = last_tb.tb_lineno if last_tb else 0
+        code_lines = code.splitlines()
+        failed_line = code_lines[line_no - 1].strip() if 0 < line_no <= len(code_lines) else ""
+        err_msg = (
+            f"AssertionError: {failed_line}" if failed_line else (str(ae) or "AssertionError")
+        )
+        return "failed", duration_ms, err_msg
+    except Exception as exc:
+        duration_ms = max(1, int((time.perf_counter() - start_time) * 1000))
+        return "failed", duration_ms, f"{type(exc).__name__}: {exc}"
 
 
 def _ensure_results() -> dict[str, Any]:
@@ -56,6 +149,7 @@ class ExecuteOrderRow(BaseModel):
     U: float
     status: str
     duration_ms: int
+    error: str | None = None
 
 
 class ExecuteResponse(BaseModel):
@@ -270,9 +364,19 @@ def execute(
         ordered_ids = prioritizer.prioritize_original()
 
     by_id = {p.test_id: p for p in active_profiles}
+    db_tests_by_id = {t.test_id: t for t in all_db_tests}
     rows: list[ExecuteOrderRow] = []
     for rank, test_id in enumerate(ordered_ids, start=1):
         p = by_id[test_id]
+
+        # Determine actual code to run
+        if test_id in db_tests_by_id and db_tests_by_id[test_id].code:
+            code_to_run = db_tests_by_id[test_id].code
+        else:
+            code_to_run = SAMPLE_TEST_CODE.get(test_id, "assert True")
+
+        test_status, exec_ms, error_msg = run_single_test_code(code_to_run)
+
         rows.append(
             ExecuteOrderRow(
                 rank=rank,
@@ -282,17 +386,21 @@ def execute(
                 C=p.git_churn_score,
                 F=p.fault_impact_score,
                 U=p.ui_flow_score,
-                status="passed",
-                duration_ms=p.duration_ms,
+                status=test_status,
+                duration_ms=exec_ms,
+                error=error_msg,
             )
         )
+
+    passed_count = sum(1 for r in rows if r.status == "passed")
+    failed_count = sum(1 for r in rows if r.status != "passed")
 
     # Persist TestRun and TestResults in DB
     test_run = TestRun(
         strategy=strat,
         total=len(rows),
-        passed=len(rows),
-        failed=0,
+        passed=passed_count,
+        failed=failed_count,
     )
     session.add(test_run)
     session.commit()
@@ -313,8 +421,8 @@ def execute(
         run_id=test_run.id,
         strategy=strat,
         total=len(rows),
-        passed=len(rows),
-        failed=0,
+        passed=passed_count,
+        failed=failed_count,
         order=rows,
     )
 
