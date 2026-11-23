@@ -210,8 +210,18 @@
         <span class="muted" data-testid="run-summary"></span>
       </div>
       <div class="tablewrap"><table class="table" data-testid="run-table">
-        <thead><tr><th>#</th><th>Test</th><th class="num">R(t)</th><th class="num">Defects D</th><th class="num">Churn C</th><th class="num">Recent F</th><th class="num">Uncov. U</th><th>Status</th><th class="num">ms</th></tr></thead>
-        <tbody><tr><td colspan="9" class="muted">Choose a strategy and run the suite.</td></tr></tbody>
+        <thead><tr>
+          <th class="th-help" data-tooltip="Thứ tự thực thi ca kiểm thử được sắp xếp theo chiến lược tối ưu hóa." data-tooltip-title="Thứ tự ưu tiên (#)"><span class="th-title">#</span></th>
+          <th class="th-help" data-tooltip="Định danh duy nhất của ca kiểm thử trong bộ test suite." data-tooltip-title="Mã ca kiểm thử (Test)"><span class="th-title">Test</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Điểm rủi ro tổng hợp. Điểm càng cao ca kiểm thử càng được ưu tiên chạy sớm để phát hiện lỗi nhanh nhất." data-tooltip-title="Chỉ số rủi ro R(t)" data-tooltip-formula="R(t) = α·D + β·C + γ·F + δ·U"><span class="th-title">R(t)</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Số lượng lỗi lịch sử từng ghi nhận trong module mà test case này kiểm thử. Trọng số α = 0.4." data-tooltip-title="Mật độ lỗi (Defects D)"><span class="th-title">Defects D</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Mức độ biến động mã nguồn gần đây (số dòng thêm/sửa/xóa) của module tương ứng. Trọng số β = 0.3." data-tooltip-title="Biến động code (Churn C)"><span class="th-title">Churn C</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Tần suất ca kiểm thử bị thất bại trong các lần thực thi CI/CD gần nhất. Trọng số γ = 0.2." data-tooltip-title="Tần suất lỗi gần đây (Recent F)"><span class="th-title">Recent F</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Đóng góp độ phủ mới trên các dòng lệnh chưa được các test trước kiểm tra. Trọng số δ = 0.1." data-tooltip-title="Độ phủ bổ sung (Uncov. U)"><span class="th-title">Uncov. U</span> <span class="th-hint-icon">?</span></th>
+          <th class="th-help" data-tooltip="Kết quả kiểm thử thực tế: passed (đạt), failed (phát hiện lỗi), hoặc error." data-tooltip-title="Trạng thái (Status)"><span class="th-title">Status</span> <span class="th-hint-icon">?</span></th>
+          <th class="num th-help" data-tooltip="Thời gian thực thi ca kiểm thử tính bằng mili-giây." data-tooltip-title="Thời gian chạy (ms)"><span class="th-title">ms</span> <span class="th-hint-icon">?</span></th>
+        </tr></thead>
+        <tbody><tr><td colspan="9" class="muted th-help" data-tooltip="Chọn 1 trong 4 chiến lược ưu tiên từ danh sách thả xuống ở trên rồi bấm nút 'Run suite' để thực thi và đo lường APFD." data-tooltip-title="Hướng dẫn chạy kiểm thử"><svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false" style="margin-right: 4px; vertical-align: -2px;"><use href="/brand/icons/sprite.svg#ato-strategy"></use></svg> Choose a strategy and run the suite.</td></tr></tbody>
       </table></div>
     </section>
 
