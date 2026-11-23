@@ -184,3 +184,23 @@ def test_workbench_brand_identity_and_assets(wb, wb_url):
     icons = wb.locator("svg.ato-icon")
     assert icons.count() >= 10
     expect(icons.first).to_have_attribute("aria-hidden", "true")
+
+
+def test_workbench_approved_test_syncs_to_prioritized_run(wb):
+    """Verify state sync: approving test updates review badge and passes it to prioritized run."""
+    wb.get_by_test_id("tab-review").click()
+    wb.get_by_test_id("queue-item-TC-AI-003").click()
+    expect(wb.get_by_test_id("review-status")).to_have_text("PENDING_REVIEW")
+
+    # Approve TC-AI-003
+    wb.get_by_test_id("btn-approve").click()
+    expect(wb.get_by_test_id("review-status")).to_have_text("APPROVED")
+
+    # Switch to Prioritized Run and execute
+    wb.get_by_test_id("tab-execute").click()
+    wb.get_by_test_id("btn-execute").click()
+    expect(wb.get_by_test_id("run-summary")).to_contain_text("passed")
+
+    # Verify TC-AI-003 is present in the executed suite table
+    table_text = wb.get_by_test_id("run-table").inner_text()
+    assert "TC-AI-003" in table_text

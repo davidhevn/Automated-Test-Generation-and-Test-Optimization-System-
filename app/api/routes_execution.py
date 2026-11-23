@@ -160,6 +160,46 @@ def _build_sample_profiles() -> list[TestCaseRiskProfile]:
     ]
 
 
+def _test_case_to_risk_profile(tc: TestCase) -> TestCaseRiskProfile:
+    tech = (tc.technique or "EP").upper()
+    mod = tc.target_module or "pricing_engine"
+    fn = tc.target_function or "validate_quantity"
+    tid = tc.test_id
+
+    # Risk factor weights: D (defect history), C (churn), F (fault impact), U (UI flow)
+    # Composite risk R(t) = 0.35*D + 0.25*C + 0.25*F + 0.15*U
+    if tech == "UI":
+        d, c, f, u, dur = 0.90, 0.85, 0.95, 1.00, 50
+    elif tech == "AI":
+        d, c, f, u, dur = 0.85, 0.80, 0.90, 0.50, 22
+    elif tech == "DT":
+        d, c, f, u, dur = 0.80, 0.75, 0.80, 0.20, 18
+    elif tech == "BVA":
+        d, c, f, u, dur = 0.75, 0.70, 0.85, 0.20, 12
+    elif tech == "EP":
+        d, c, f, u, dur = 0.60, 0.65, 0.60, 0.10, 10
+    else:
+        d, c, f, u, dur = 0.70, 0.60, 0.70, 0.30, 20
+
+    if "checkout" in mod:
+        d = min(1.0, d + 0.05)
+        c = min(1.0, c + 0.05)
+    elif "auth" in mod:
+        f = min(1.0, f + 0.05)
+
+    return TestCaseRiskProfile(
+        test_id=tid,
+        target_module=mod,
+        target_function=fn,
+        technique=tech,
+        duration_ms=dur,
+        defect_history_score=round(d, 2),
+        git_churn_score=round(c, 2),
+        fault_impact_score=round(f, 2),
+        ui_flow_score=round(u, 2),
+    )
+
+
 @router.post(
     "/execute",
     response_model=ExecuteResponse,
@@ -177,8 +217,26 @@ def execute(
             detail=f"Unknown strategy '{req.strategy}'. Supported: risk, greedy, random, original",
         )
 
-    sample_tests = _build_sample_profiles()
-    prioritizer = RiskPrioritizer(sample_tests)
+    # 1. Base sample profiles
+    profiles_dict: dict[str, TestCaseRiskProfile] = {p.test_id: p for p in _build_sample_profiles()}
+
+    # 2. Check all test cases in the database
+    # Only include APPROVED or NOT_REQUIRED tests. Exclude PENDING_REVIEW or REJECTED.
+    all_db_tests = list(session.scalars(select(TestCase)).all())
+    pending_or_rejected = {
+        t.test_id
+        for t in all_db_tests
+        if t.review_status in (ReviewStatus.PENDING_REVIEW.value, ReviewStatus.REJECTED.value)
+    }
+    for pid in pending_or_rejected:
+        profiles_dict.pop(pid, None)
+
+    for t in all_db_tests:
+        if t.review_status in (ReviewStatus.APPROVED.value, ReviewStatus.NOT_REQUIRED.value):
+            profiles_dict[t.test_id] = _test_case_to_risk_profile(t)
+
+    active_profiles = list(profiles_dict.values())
+    prioritizer = RiskPrioritizer(active_profiles)
     if strat == "risk":
         ordered_ids = prioritizer.prioritize_risk()
     elif strat == "greedy":
@@ -188,7 +246,7 @@ def execute(
     else:
         ordered_ids = prioritizer.prioritize_original()
 
-    by_id = {p.test_id: p for p in sample_tests}
+    by_id = {p.test_id: p for p in active_profiles}
     rows: list[ExecuteOrderRow] = []
     for rank, test_id in enumerate(ordered_ids, start=1):
         p = by_id[test_id]
