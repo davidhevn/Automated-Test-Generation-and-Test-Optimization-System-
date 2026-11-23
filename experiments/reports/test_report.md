@@ -1,11 +1,11 @@
-# AutoTestOpt Comprehensive Test Summary & TCP Report
+# AutoTestOpt Comprehensive Test Summary & TCP Report — Run #1 (risk)
 
 ## 1. Report Identifier
 
 | Item | Value |
 | --- | --- |
 | System under test | OrderBooker 1.0.0 |
-| Generated at | 2026-11-22T10:31:11.571593 |
+| Generated at | 2026-11-23 09:17:15 |
 | Commit | 65085b9 |
 | Produced by | AutoTestOpt report_exporter |
 
@@ -23,7 +23,7 @@ Optimization raised total line coverage from 50.0% to 95.7% (+45.7 pts) and bran
 
 | Total | Passed | Failed | Skipped | Duration (s) |
 | --- | --- | --- | --- | --- |
-| 105 | 105 | 0 | 0 | 14.8 |
+| 11 | 11 | 0 | 0 | 0.2 |
 
 Test cases by design technique:
 
