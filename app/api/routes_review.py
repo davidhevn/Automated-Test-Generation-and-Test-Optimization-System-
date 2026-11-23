@@ -20,6 +20,7 @@ router = APIRouter(prefix="/review", tags=["review"])
 
 class ApproveRequest(BaseModel):
     reviewer: str = Field(..., min_length=1, description="Name or handle of reviewer")
+    code: str | None = Field(default=None, description="Optional edited Python pytest source code")
 
 
 class RejectRequest(BaseModel):
@@ -69,6 +70,16 @@ def approve(
 ) -> TestCase:
     """Approve a test case so it is authorized to be executed."""
     item = _get_review_item(item_id, session)
+    if req.code and req.code.strip():
+        try:
+            ASTSyntaxGuard.validate(req.code)
+            item.code = req.code
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"AST Security / Syntax validation failed: {exc}",
+            ) from exc
+
     item.review_status = ReviewStatus.APPROVED.value
     item.reviewer = req.reviewer.strip()
     item.reviewed_at = datetime.now()

@@ -190,7 +190,9 @@ const DEMO = {
       if (queueItem && queueItem.code) {
         if (queueItem.code.includes("999") || queueItem.code.includes("assert False")) {
           status = "failed";
-          error = "AssertionError: assert pricing_engine.validate_quantity(50) == 999";
+          error = queueItem.code.includes("9999")
+            ? "AssertionError: assert pricing_engine.validate_quantity(50) == 9999"
+            : "AssertionError: assert pricing_engine.validate_quantity(50) == 999";
         }
       }
       return { test_id: id, D, C, F, U, risk, status, error, duration_ms: 4 + (i * 7) % 40 };
@@ -518,6 +520,10 @@ function renderDiff() {
   byId("review-diff").replaceChildren(...(changed
     ? diff.map(([op, text]) => el("div", { class: op === "+" ? "add" : op === "-" ? "del" : null }, `${op} ${text}`))
     : [el("span", { class: "muted" }, "No changes.")]));
+
+  if (state.selected && changed && !code.disabled) {
+    byId("btn-save-approve").disabled = false;
+  }
 }
 
 async function review(action) {
@@ -526,7 +532,10 @@ async function review(action) {
   const reviewer = document.getElementById("reviewer").value.trim();
   if (!reviewer) throw new Error("Enter the reviewer name.");
   const body = { reviewer };
-  if (action === "edit") body.code = document.getElementById("review-code").value;
+  const currentCode = document.getElementById("review-code").value;
+  if (action === "edit" || (action === "approve" && currentCode)) {
+    body.code = currentCode;
+  }
   if (action === "reject") {
     body.reason = document.getElementById("reject-reason").value.trim();
     if (!body.reason) throw new Error("Give a reason for the rejection.");
