@@ -26,6 +26,9 @@ COPY sut_orderbooker/ /app/sut_orderbooker/
 COPY specs/ /app/specs/
 COPY pyproject.toml /app/
 
+# Fail the build if a runtime dependency prevents the API from importing.
+RUN python -c "from app.main import app; assert app is not None"
+
 # Create volume mount point for persisted experiment reports and database
 RUN mkdir -p /app/data /app/experiments/reports
 
