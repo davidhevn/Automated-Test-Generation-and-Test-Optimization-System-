@@ -22,14 +22,16 @@
   <meta name="twitter:image" content="/brand/logo/social-preview-1200x630.png">
 
   <link rel="stylesheet" href="styles.css?v=2.6">
+  <link rel="stylesheet" href="workbench.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="app.js?v=2.6" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <div class="brand">
       <img src="/brand/logo/autotestopt-primary-dark.svg" alt="AutoTestOpt" class="ato-brand-logo" height="30">
-      <span class="brand-suffix">Workbench</span>
+      <span class="brand-suffix">Software Testing Workbench</span>
     </div>
     <nav class="tabs" role="tablist" aria-label="Workbench sections">
       <button role="tab" data-view="dashboard" data-testid="tab-dashboard" aria-selected="true">
@@ -63,10 +65,12 @@
     Demo data — the backend API (Phase 7A) is not available yet, so this page shows sample data.
   </div>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- ======================================================= DASHBOARD -->
     <section id="view-dashboard" class="view" data-testid="view-dashboard">
-      <h1>Dashboard</h1>
+      <div class="page-heading"><div><h1>Dashboard</h1><p class="muted">Generate, review and measure your test suite.</p></div>
+        <button class="primary" type="button" onclick="document.querySelector('[data-testid=tab-generate]').click()">Create First Test Suite</button>
+      </div>
       <div class="kpis">
         <div class="kpi">
           <div class="kpi-head">
@@ -158,10 +162,16 @@
 
     <!-- ======================================================= HITL REVIEW -->
     <section id="view-review" class="view" data-testid="view-review" hidden>
-      <h1>Human-in-the-Loop Review</h1>
+      <h1>Human Review</h1>
       <p class="muted">AI-generated tests never run until a person approves them.</p>
       <div class="review">
-        <ul class="queue" data-testid="review-queue" aria-label="Tests waiting for review"></ul>
+        <aside class="review-list">
+          <h2>Test cases <span id="queue-total" class="muted"></span></h2>
+          <input id="review-search" type="search" aria-label="Search test cases" placeholder="Search test cases, module or function…">
+          <label class="review-filter">Status <select id="review-filter"><option value="">All statuses</option><option>PENDING_REVIEW</option><option>APPROVED</option><option>REJECTED</option></select></label>
+          <ul class="queue" data-testid="review-queue" aria-label="Tests waiting for review"></ul>
+          <p class="list-note">Review AI-generated code before execution.</p>
+        </aside>
         <div class="card editor" data-testid="review-editor">
           <div class="editor-head">
             <h2 data-testid="review-title">Select a test</h2>
@@ -176,9 +186,14 @@
             💡 Test này đã ở trạng thái duyệt. <u>Bấm vào đây để mở khóa chỉnh sửa code</u>.
           </div>
           <label>Reviewer <input id="reviewer" value="trang" data-testid="reviewer-name"></label>
-          <textarea id="review-code" class="code" rows="14" spellcheck="false" data-testid="review-code" disabled></textarea>
+          <div class="code-comparison">
+            <section class="code-pane"><h3>AI original</h3><pre id="review-original" aria-label="AI original code">Select a test to compare its source.</pre></section>
+            <section class="code-pane edited"><h3>Human edited</h3><textarea id="review-code" aria-label="Human edited test code" class="code" rows="14" spellcheck="false" data-testid="review-code" disabled></textarea></section>
+          </div>
           <details data-testid="review-diff-wrap"><summary>Changes vs AI original</summary><pre class="diff" data-testid="review-diff"></pre></details>
-          <div class="row">
+          <label class="rejection-label" for="reject-reason">Rejection reason <span class="muted">Required when rejecting</span></label>
+          <textarea id="reject-reason" rows="3" placeholder="Explain why this test needs changes…" data-testid="reject-reason"></textarea>
+          <div class="row review-actions">
             <button class="primary" data-testid="btn-approve" disabled>
               <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-check"></use></svg>
               <span>Approve</span>
@@ -187,7 +202,6 @@
               <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-edit"></use></svg>
               <span>Save edit &amp; approve</span>
             </button>
-            <input id="reject-reason" placeholder="Reason for rejection" data-testid="reject-reason">
             <button class="danger" data-testid="btn-reject" disabled>
               <svg class="ato-icon ato-icon--sm" aria-hidden="true" focusable="false"><use href="/brand/icons/sprite.svg#ato-close"></use></svg>
               <span>Reject</span>

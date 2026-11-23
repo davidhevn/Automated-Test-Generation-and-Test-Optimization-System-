@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 /* AutoTestOpt Workbench — Integrated Brand Tokens & Icons (v1.0) */
 :root {
   /* AutoTestOpt Brand Tokens */
@@ -28,7 +29,7 @@
 
   /* Semantic UI mappings */
   --page: var(--ato-bg); --surface: var(--ato-surface); --card: #ffffff; --line: var(--ato-border);
-  --ink: var(--ato-text); --ink2: var(--ato-muted); --muted: #898781;
+  --ink: var(--ato-text); --ink2: var(--ato-muted); --muted: var(--ato-muted);
   --accent: var(--ato-brand-blue); --accent-ink: #ffffff;
   --good: var(--ato-success); --good-bg: #ecf7ec; --bad: var(--ato-danger); --bad-bg: #fdecea;
   --warn-bg: #fff6e0; --warn-ink: var(--ato-warning);
@@ -52,6 +53,27 @@
 }
 
 * { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--ato-focus); outline-offset: 3px; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 16px;
+  background: var(--ato-surface); color: var(--ato-text); transform: translateY(-160%); }
+.skip-link:focus { transform: translateY(0); }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-heading h1 { margin-bottom: 4px; }
+.page-heading p { margin: 0; }
+@media (min-width: 1100px) {
+  body { padding-left: 244px; }
+  .topbar { position: fixed; inset: 0 auto 0 0; width: 244px; padding: 28px 16px;
+    flex-direction: column; align-items: stretch; gap: 28px; background: #0F172A; }
+  .brand { flex-wrap: wrap; }
+  .brand-suffix { border: 0; padding: 0 10px; }
+  .tabs { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  .tabs button { text-align: left; min-height: 48px; padding: 12px; }
+  .tabs button[aria-selected="true"] { background: #2563EB; }
+  .docs-link { padding: 12px; }
+  main { max-width: 1440px; padding: 0 28px; margin: 32px auto; }
+  h1 { font-size: 30px; letter-spacing: -.025em; }
+  .kpi { padding: 20px; }
+}
 body { margin: 0; background: var(--page); color: var(--ink);
        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1 { font-size: 22px; margin: 0 0 16px; }

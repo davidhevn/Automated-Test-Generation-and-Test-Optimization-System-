@@ -210,6 +210,13 @@ const DEMO = {
 
 // ------------------------------------------------------------------ tabs
 function showView(name) {
+  const headings = { dashboard: ["Dashboard", "An overview of your testing workbench."], generate: ["Specs & Generation", "Import a specification and generate test cases."], review: ["Human Review", "Review, edit, approve or reject AI-generated test cases before execution."], execute: ["Prioritized Run", "Prioritize your suite by risk and execute approved tests."], reports: ["Reports", "Analyze coverage, prioritization and IEEE 829 test results."] };
+  const heading = document.getElementById("workspace-title");
+  if (heading) {
+    heading.textContent = headings[name][0];
+    document.getElementById("workspace-subtitle").textContent = headings[name][1];
+    document.querySelectorAll(".workflow button").forEach(button => button.setAttribute("aria-current", String(button.dataset.destination === name)));
+  }
   for (const tab of document.querySelectorAll(".tabs [role=tab]")) {
     tab.setAttribute("aria-selected", String(tab.dataset.view === name));
   }
@@ -444,17 +451,23 @@ async function loadQueue() {
 
 function renderQueue() {
   const list = byId("review-queue");
+  const query = document.getElementById("review-search").value.toLowerCase();
+  const filter = document.getElementById("review-filter").value;
+  const visible = state.queue.filter(item => (!filter || item.review_status === filter) &&
+    `${item.test_id} ${item.target_module} ${item.target_function}`.toLowerCase().includes(query));
+  document.getElementById("queue-total").textContent = `(${state.queue.length})`;
   if (!state.queue.length) {
     list.replaceChildren(el("li", { class: "empty" }, "Nothing to review."));
     document.getElementById("review-code").disabled = true;
     for (const b of ["btn-approve", "btn-save-approve", "btn-reject"]) byId(b).disabled = true;
   } else {
-    list.replaceChildren(...state.queue.map((item) => el("li", {},
+    list.replaceChildren(...visible.map((item) => el("li", {},
       el("button", { "data-testid": `queue-item-${item.test_id}`, "aria-current": String(state.selected?.id === item.id),
                      onclick: () => selectItem(item.id) },
         el("strong", {}, item.test_id),
         el("span", { class: "muted" }, `${item.target_module}.${item.target_function}`),
         el("span", { class: `status ${item.review_status}` }, item.review_status)))));
+    if (!visible.length) list.replaceChildren(el("li", { class: "empty" }, "No matching test cases."));
   }
   updateReviewCount();
 }
@@ -471,6 +484,7 @@ function selectItem(id) {
   const code = document.getElementById("review-code");
   code.value = item.code || "";
   code.dataset.original = item.original_code ?? item.code ?? "";
+  document.getElementById("review-original").textContent = code.dataset.original;
   code.disabled = !pending;
   for (const b of ["btn-approve", "btn-save-approve", "btn-reject"]) byId(b).disabled = !pending;
 
@@ -606,7 +620,27 @@ function guard(fn) {
   };
 }
 
+function initWorkbenchLayout() {
+  const header = el("header", { class: "workspace-header" },
+    el("div", {}, el("h1", { id: "workspace-title" }, "Dashboard"),
+      el("p", { id: "workspace-subtitle" }, "An overview of your testing workbench.")),
+    el("a", { class: "workspace-help", href: "/docs", target: "_blank", rel: "noopener" }, "Help & API docs ↗"));
+  const workflow = el("nav", { class: "workflow", "aria-label": "Testing workflow" });
+  [["Import", "Load specification", "generate"], ["Generate", "Create test cases", "generate"],
+    ["Review", "Human validation", "review"], ["Run", "Execute prioritized tests", "execute"],
+    ["Report", "Analyze & export results", "reports"]].forEach(([title, description, destination], index) => {
+    workflow.append(el("button", { type: "button", "data-destination": destination, onclick: () => showView(destination) },
+      el("span", { class: "step-number" }, index + 1), el("span", {}, el("strong", {}, title), el("small", {}, description))));
+  });
+  const main = document.querySelector("main");
+  main.before(header);
+  main.prepend(workflow);
+}
+
 async function init() {
+  initWorkbenchLayout();
+  document.getElementById("review-search").addEventListener("input", renderQueue);
+  document.getElementById("review-filter").addEventListener("change", renderQueue);
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.addEventListener("click", () => showView(t.dataset.view)));
   const VIEWS = ["dashboard", "generate", "review", "execute", "reports"];
   const fromHash = () => showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard");

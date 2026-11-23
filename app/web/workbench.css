@@ -1,0 +1,75 @@
+/* Reference-led workbench presentation. Business logic remains in app.js. */
+:root { --ato-brand-navy: #0f172a; --line: #dce3ee; --card: #fff; --muted: #526079; }
+body { font-family: Inter, system-ui, sans-serif; background: #f8fafc; font-size: 14px; }
+.workspace-header { padding: 25px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; }
+.workspace-header h1 { font-size: 26px; letter-spacing: -.035em; margin: 0 0 5px; }
+.workspace-header p { margin: 0; color: var(--ink2); }
+.workspace-help { color: #475569; text-decoration: none; font-size: 13px; white-space: nowrap; }
+main { margin-top: 20px; }
+.view > h1, #view-review > p { display: none; }
+.page-heading { margin: 0 0 18px; }
+.page-heading h1 { display: none; }
+.workflow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 24px; }
+.workflow button { display: flex; align-items: center; gap: 12px; padding: 12px 8px; background: transparent; border: 0; text-align: left; min-width: 0; }
+.step-number { width: 34px; height: 34px; border: 1px solid #94a3b8; border-radius: 50%; display: grid; place-items: center; color: #475569; flex-shrink: 0; font-size: 16px; }
+.workflow strong { display: block; font-weight: 600; }
+.workflow small { display: block; font-size: 11px; color: #526079; margin-top: 3px; }
+.workflow button[aria-current=true] { background: #eff6ff; color: #1d4ed8; border-radius: 8px; }
+.workflow button[aria-current=true] .step-number { background: #2563eb; border-color: #2563eb; color: #fff; }
+.card, .kpi, .review-list { border-radius: 12px; box-shadow: 0 2px 5px #0f172a04; }
+.card { padding: 22px; }
+h2 { font-size: 16px; letter-spacing: -.02em; }
+button, .button { min-height: 38px; padding: 9px 14px; font-weight: 500; border-radius: 7px; }
+button:hover:not(:disabled), .button:hover { filter: brightness(.97); }
+input, select { min-height: 38px; }
+textarea { line-height: 1.65; }
+.kpi { padding: 20px; }
+.kpi-head { min-height: 36px; }
+.kpi-label { font-size: 12px; text-transform: none; font-weight: 600; color: #334155; }
+.kpi-value { font-size: 30px; font-weight: 750; letter-spacing: -.04em; margin-top: 8px; }
+.kpi-icon { background: #eff6ff; color: #2563eb; padding: 6px; width: 32px; height: 32px; border-radius: 8px; }
+.table th { background: #f1f5f9; color: #475569; font-size: 12px; padding: 13px 12px; }
+.table td { padding: 13px 12px; font-size: 12px; }
+.table tbody tr:hover { background: #f8faff; }
+.review { grid-template-columns: minmax(245px, .85fr) minmax(0, 1.75fr); gap: 18px; align-items: start; }
+.review-list { background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.review-list h2 { padding: 20px 16px 0; }
+#review-search { width: calc(100% - 32px); margin: 0 16px 12px; }
+.review-filter { display: flex; margin: 0 16px 16px; justify-content: space-between; }
+.queue { gap: 0; max-height: 550px; overflow-y: auto; }
+.queue li button { border: 0; border-top: 1px solid #e8edf5; border-radius: 0; padding: 15px 16px; gap: 7px; position: relative; min-height: 88px; align-items: flex-start; }
+.queue li button[aria-current=true] { box-shadow: inset 3px 0 #2563eb; background: #eff6ff; }
+.queue strong { font-size: 13px; }
+.queue .status { align-self: start; font-size: 10px; }
+.list-note { border-top: 1px solid var(--line); padding: 16px; margin: 0; color: #64748b; font-size: 12px; }
+.editor { padding: 0; overflow: hidden; }
+.editor-head { padding: 20px; border-bottom: 1px solid var(--line); gap: 12px; }
+.editor-head h2 { margin: 0; overflow-wrap: anywhere; }
+.editor > label:not(.rejection-label) { padding: 18px 20px; display: flex; }
+.editor #re-edit-hint { padding: 0 20px; }
+.code-comparison { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin: 0 18px 16px; }
+.code-pane { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f8fafc; min-width: 0; }
+.code-pane h3 { margin: 0; padding: 12px; font-size: 12px; background: #e9edf3; }
+.code-pane.edited h3 { background: #e8f0ff; color: #1d4ed8; }
+.code-pane pre, .code-pane textarea.code { display: block; width: 100%; height: 300px; margin: 0; border: 0; padding: 14px; border-radius: 0; background: #f8fafc; font: 12px/1.75 var(--mono); white-space: pre; overflow: auto; }
+.code-pane textarea.code { resize: vertical; background: #fff; }
+.editor > details { margin: 0 20px 18px; }
+.rejection-label { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 20px 10px; font-weight: 600; }
+#reject-reason { width: calc(100% - 40px); margin: 0 20px; resize: vertical; }
+.review-actions { padding: 18px 20px; justify-content: flex-end; border-top: 1px solid var(--line); margin-top: 20px; }
+[data-testid=btn-approve] { background: #15803d; border-color: #15803d; color: #fff; }
+[data-testid=btn-save-approve] { background: #2563eb; border-color: #2563eb; color: #fff; }
+@media(min-width:1100px) {
+  .topbar { padding: 24px 12px; }
+  .brand { padding: 0 8px; gap: 8px; }
+  .ato-brand-logo { height: 34px; }
+  .brand-suffix { font-size: 11px; color: #cbd5e1; padding: 0; border: 0; }
+  .tabs { margin-top: 14px; }
+  .tabs button { font-weight: 500; font-size: 14px; gap: 12px; }
+  .tabs button[aria-selected=true] { background: #2563eb; box-shadow: 0 3px 9px #2563eb30; }
+}
+@media(max-width:1099px) { .workspace-header { padding: 20px 16px; } main { margin-top: 16px; } }
+.file { display: flex; flex-wrap: wrap; gap: 8px; }
+.file input { min-width: 0; max-width: 100%; width: 100%; }
+@media(max-width:900px) { .review { grid-template-columns: 1fr; } .queue { max-height: 280px; } .workflow { gap: 4px; padding: 10px; } .workflow button { flex-direction: column; text-align: center; padding: 6px 2px; gap: 6px; } .workflow small { display: none; } }
+@media(max-width:600px) { .workspace-header h1 { font-size: 22px; } .workspace-help { display: none; } .workflow { margin-bottom: 16px; } .workflow strong { font-size: 10px; } .step-number { width: 28px; height: 28px; font-size: 12px; } .code-comparison { grid-template-columns: minmax(0,1fr); } .editor-head { flex-wrap: wrap; } .card { padding: 16px; } .editor { padding: 0; } .review-actions { flex-direction: column; align-items: stretch; } }
