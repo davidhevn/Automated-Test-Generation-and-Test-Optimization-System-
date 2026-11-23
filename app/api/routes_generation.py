@@ -8,6 +8,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_session
@@ -149,33 +150,70 @@ def generate_ai(
     )
 
     synthesizer = AITestSynthesizer(provider=provider, spec=parsed_spec)
-    queued_count = 0
 
-    for idx, fn in enumerate(parsed_spec.functions, start=1):
-        prompt = (
-            f"Write a unit test for {parsed_spec.module}.{fn.name} "
-            f"covering edge cases, boundary conditions, and error paths."
-        )
-        test_id = f"TC-AI-{idx:03d}"
-        t = synthesizer.synthesize_test(
-            test_id=test_id,
-            target_module=parsed_spec.module,
-            target_function=fn.name,
-            prompt=prompt,
-            description=f"AI-generated edge case test for {fn.name}",
-        )
-        queued_count += 1
-        db_test = TestCase(
-            spec_id=spec_record.id,
-            test_id=t.test_id,
-            technique=Technique.AI.value,
-            target_module=t.target_module,
-            target_function=t.target_function,
-            code=t.code,
-            expected_json=str(t.expected),
-            review_status=ReviewStatus.PENDING_REVIEW.value,
-        )
-        session.add(db_test)
+    # Determine next unique TC-AI-xxx test ID from existing tests in DB
+    existing_ai_tests = list(
+        session.scalars(
+            select(TestCase.test_id).where(TestCase.technique == Technique.AI.value)
+        ).all()
+    )
+    max_num = 0
+    for tid in existing_ai_tests:
+        if tid.startswith("TC-AI-"):
+            try:
+                num = int(tid.replace("TC-AI-", "").lstrip("0") or "0")
+                max_num = max(max_num, num)
+            except ValueError:
+                pass
+    next_idx = max_num + 1
+    test_id = f"TC-AI-{next_idx:03d}"
 
+    # Generate exactly ONE targeted AI test case (avoid duplicate generation)
+    fn = parsed_spec.functions[0] if parsed_spec.functions else None
+    fn_name = fn.name if fn else "validate_quantity"
+
+    param_info = []
+    if fn and hasattr(fn, "params") and fn.params:
+        for p in fn.params:
+            p_desc = f"{p.name}: {p.type}"
+            if getattr(p, "min", None) is not None and getattr(p, "max", None) is not None:
+                p_desc += f" (range: {p.min}..{p.max})"
+            elif getattr(p, "values", None):
+                p_desc += f" (values: {p.values})"
+            param_info.append(p_desc)
+    params_str = ", ".join(param_info) if param_info else "none"
+
+    prompt = (
+        "You are an expert Python test engineer writing pytest suites for OrderBooker.\n"
+        f"Target module: sut_orderbooker.{parsed_spec.module}\n"
+        f"Target function: {fn_name}\n"
+        f"Parameters: {params_str}\n"
+        "Task: Write exactly ONE standalone pytest test function testing edge cases.\n"
+        "Requirements:\n"
+        f"1. Name the test function `test_{fn_name}_ai_edge_case`.\n"
+        f"2. Use `import pytest` and `from sut_orderbooker import {parsed_spec.module}`.\n"
+        "3. Do NOT import os, sys, subprocess, socket, or use eval/exec.\n"
+        "4. Return ONLY valid Python code, no markdown backticks or explanations.\n"
+    )
+
+    t = synthesizer.synthesize_test(
+        test_id=test_id,
+        target_module=parsed_spec.module,
+        target_function=fn_name,
+        prompt=prompt,
+        description=f"AI-generated edge case test for {fn_name}",
+    )
+    db_test = TestCase(
+        spec_id=spec_record.id,
+        test_id=t.test_id,
+        technique=Technique.AI.value,
+        target_module=t.target_module,
+        target_function=t.target_function,
+        code=t.code,
+        expected_json=str(t.expected),
+        review_status=ReviewStatus.PENDING_REVIEW.value,
+    )
+    session.add(db_test)
     session.commit()
-    return AIResponse(queued=queued_count)
+
+    return AIResponse(queued=1)
