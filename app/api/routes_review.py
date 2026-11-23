@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.engine.ai_synthesizer import ASTSyntaxGuard
-from app.engine.interfaces import ReviewStatus
+from app.engine.interfaces import ReviewStatus, Technique
 from app.models.entities import TestCase, TestCaseRead
 
 router = APIRouter(prefix="/review", tags=["review"])
@@ -50,11 +50,9 @@ def _get_review_item(item_id: int, session: Session) -> TestCase:
 def review_queue(
     session: Annotated[Session, Depends(get_session)],
 ) -> list[TestCase]:
-    """Return all AI tests currently in PENDING_REVIEW status."""
+    """Return all AI tests for human review workflow."""
     stmt = (
-        select(TestCase)
-        .where(TestCase.review_status == ReviewStatus.PENDING_REVIEW.value)
-        .order_by(TestCase.id.asc())
+        select(TestCase).where(TestCase.technique == Technique.AI.value).order_by(TestCase.id.asc())
     )
     return list(session.scalars(stmt).all())
 

@@ -444,6 +444,8 @@ function renderQueue() {
   const list = byId("review-queue");
   if (!state.queue.length) {
     list.replaceChildren(el("li", { class: "empty" }, "Nothing to review."));
+    document.getElementById("review-code").disabled = true;
+    for (const b of ["btn-approve", "btn-save-approve", "btn-reject"]) byId(b).disabled = true;
   } else {
     list.replaceChildren(...state.queue.map((item) => el("li", {},
       el("button", { "data-testid": `queue-item-${item.test_id}`, "aria-current": String(state.selected?.id === item.id),
@@ -457,6 +459,7 @@ function renderQueue() {
 
 function selectItem(id) {
   const item = state.queue.find((q) => q.id === id);
+  if (!item) return;
   state.selected = item;
   const pending = item.review_status === "PENDING_REVIEW";
   byId("review-title").textContent = `${item.test_id} · ${item.target_module}.${item.target_function}`;
@@ -468,8 +471,26 @@ function selectItem(id) {
   code.dataset.original = item.original_code ?? item.code ?? "";
   code.disabled = !pending;
   for (const b of ["btn-approve", "btn-save-approve", "btn-reject"]) byId(b).disabled = !pending;
+
+  const reEditBtn = byId("btn-re-edit");
+  if (reEditBtn) reEditBtn.style.display = pending ? "none" : "inline-flex";
+  const reEditHint = byId("re-edit-hint");
+  if (reEditHint) reEditHint.style.display = pending ? "none" : "block";
+
   renderDiff();
   renderQueue();
+}
+
+function enableReEdit() {
+  const code = document.getElementById("review-code");
+  code.disabled = false;
+  code.focus();
+  byId("btn-save-approve").disabled = false;
+  const reEditBtn = byId("btn-re-edit");
+  if (reEditBtn) reEditBtn.style.display = "none";
+  const reEditHint = byId("re-edit-hint");
+  if (reEditHint) reEditHint.style.display = "none";
+  toast("Đã mở khóa! Bạn có thể chỉnh sửa code và bấm 'Save edit & approve'.");
 }
 
 function lineDiff(a, b) {
@@ -593,6 +614,8 @@ async function init() {
   byId("btn-approve").addEventListener("click", guard(() => review("approve")));
   byId("btn-save-approve").addEventListener("click", guard(() => review("edit")));
   byId("btn-reject").addEventListener("click", guard(() => review("reject")));
+  byId("btn-re-edit")?.addEventListener("click", enableReEdit);
+  byId("re-edit-hint")?.addEventListener("click", enableReEdit);
   document.getElementById("review-code").addEventListener("input", renderDiff);
   byId("btn-execute").addEventListener("click", guard(execute));
   for (const id of ["btn-report-html", "btn-report-md"]) {

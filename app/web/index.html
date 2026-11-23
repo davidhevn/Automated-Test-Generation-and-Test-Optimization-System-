@@ -21,9 +21,9 @@
   <meta name="twitter:description" content="Generate, review, prioritize and measure software test suites.">
   <meta name="twitter:image" content="/brand/logo/social-preview-1200x630.png">
 
-  <link rel="stylesheet" href="styles.css?v=2.3">
+  <link rel="stylesheet" href="styles.css?v=2.5">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="app.js?v=2.3" defer></script>
+  <script src="app.js?v=2.5" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -165,7 +165,15 @@
         <div class="card editor" data-testid="review-editor">
           <div class="editor-head">
             <h2 data-testid="review-title">Select a test</h2>
-            <span class="status" data-testid="review-status"></span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="status" data-testid="review-status"></span>
+              <button id="btn-re-edit" type="button" class="sm" data-testid="btn-re-edit" style="display: none; font-size: 0.8rem; padding: 2px 8px; cursor: pointer;">
+                ✏️ Sửa lại test này
+              </button>
+            </div>
+          </div>
+          <div id="re-edit-hint" style="display: none; font-size: 0.85rem; color: var(--accent); margin: 4px 0 8px 0; cursor: pointer;">
+            💡 Test này đã ở trạng thái duyệt. <u>Bấm vào đây để mở khóa chỉnh sửa code</u>.
           </div>
           <label>Reviewer <input id="reviewer" value="trang" data-testid="reviewer-name"></label>
           <textarea id="review-code" class="code" rows="14" spellcheck="false" data-testid="review-code" disabled></textarea>
