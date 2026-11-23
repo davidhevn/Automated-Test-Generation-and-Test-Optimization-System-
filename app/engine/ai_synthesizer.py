@@ -127,7 +127,7 @@ class MockLLMProvider:
 class GeminiLLMProvider:
     """Gemini API provider for synthesis (with resilient offline/quota fallback)."""
 
-    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model_name: str = "gemini-1.5-flash") -> None:
         self.api_key = api_key
         self.model_name = model_name
 
@@ -140,11 +140,18 @@ class GeminiLLMProvider:
         import json
         import urllib.request
 
-        effective_model = (
-            "gemini-3.5-flash"
-            if self.model_name in ("gemini-2.5-flash", "gemini-1.5-flash")
-            else self.model_name
-        )
+        # Normalize model name: Google Gemini models are gemini-1.5-flash, gemini-2.0-flash, etc.
+        # Fall back from invalid or placeholder model names (such as gemini-3.5-flash)
+        # to a valid model.
+        effective_model = self.model_name or "gemini-1.5-flash"
+        if "3.5" in effective_model or effective_model not in (
+            "gemini-1.5-flash",
+            "gemini-2.0-flash",
+            "gemini-1.5-pro",
+            "gemini-2.5-flash",
+        ):
+            effective_model = "gemini-1.5-flash"
+
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{effective_model}:generateContent"
         payload = {"contents": [{"parts": [{"text": prompt}]}]}
         req = urllib.request.Request(
