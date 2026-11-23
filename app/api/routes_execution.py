@@ -98,8 +98,7 @@ def run_single_test_code(code: str) -> tuple[str, int, str | None]:
         exec(compiled, test_globals)
 
         test_fns = [
-            fn for name, fn in test_globals.items()
-            if name.startswith("test_") and callable(fn)
+            fn for name, fn in test_globals.items() if name.startswith("test_") and callable(fn)
         ]
         for fn in test_fns:
             fn()
@@ -115,9 +114,7 @@ def run_single_test_code(code: str) -> tuple[str, int, str | None]:
         line_no = last_tb.tb_lineno if last_tb else 0
         code_lines = code.splitlines()
         failed_line = code_lines[line_no - 1].strip() if 0 < line_no <= len(code_lines) else ""
-        err_msg = (
-            f"AssertionError: {failed_line}" if failed_line else (str(ae) or "AssertionError")
-        )
+        err_msg = f"AssertionError: {failed_line}" if failed_line else (str(ae) or "AssertionError")
         return "failed", duration_ms, err_msg
     except Exception as exc:
         duration_ms = max(1, int((time.perf_counter() - start_time) * 1000))
@@ -220,9 +217,7 @@ def get_dashboard(
     latest_run_rec = session.scalars(select(TestRun).order_by(TestRun.id.desc())).first()
     latest_run_dict = None
     if latest_run_rec:
-        started_iso = (
-            latest_run_rec.started_at.isoformat() if latest_run_rec.started_at else None
-        )
+        started_iso = latest_run_rec.started_at.isoformat() if latest_run_rec.started_at else None
         latest_run_dict = {
             "run_id": latest_run_rec.id,
             "strategy": latest_run_rec.strategy,

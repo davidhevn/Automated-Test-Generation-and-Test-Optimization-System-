@@ -321,4 +321,3 @@ functions:
     latest_discount = discount_tests[0]
     assert "calculate_discount" in latest_discount["code"]
     assert "validate_quantity" not in latest_discount["code"]
-
