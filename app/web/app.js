@@ -151,20 +151,32 @@ const DEMO = {
     return { ...item, code: body.code ?? item.code, review_status: status, reviewer: body.reviewer };
   },
   execute(strategy) {
-    const tests = ["TC-BVA-PRI-005", "TC-DT-PRI-018", "TC-UI-WF01", "TC-EP-INV-002", "TC-AI-001", "TC-BVA-PRI-001",
+    const baseTests = ["TC-BVA-PRI-005", "TC-DT-PRI-018", "TC-UI-WF01", "TC-EP-INV-002", "TC-AI-001", "TC-BVA-PRI-001",
       "TC-UI-WF03", "TC-DT-PRI-004", "TC-EP-PRI-002", "TC-UI-WF02", "TC-BVA-INV-005", "TC-EP-PRI-009"];
+    const generatedIds = (state.generated || []).map((t) => t.test_id);
+    const approvedAIIds = (state.queue || [])
+      .filter((q) => q.review_status === "APPROVED")
+      .map((q) => q.test_id);
+    const tests = [...new Set([...baseTests, ...generatedIds, ...approvedAIIds])];
+
     let rows = tests.map((id, i) => {
-      const D = +(1 - i / 14).toFixed(2), C = +((i * 37) % 10 / 10).toFixed(2);
-      const F = i % 3 === 0 ? 1 : 0, U = +((i * 53) % 10 / 10).toFixed(2);
-      return { test_id: id, D, C, F, U, risk: +(0.4 * D + 0.3 * C + 0.2 * F + 0.1 * U).toFixed(3),
-               status: "passed", duration_ms: 4 + (i * 7) % 40 };
+      const isAI = id.includes("-AI-");
+      const isUI = id.includes("-UI-");
+      const isDT = id.includes("-DT-");
+      const isBVA = id.includes("-BVA-");
+      const D = isUI ? 0.90 : isAI ? 0.85 : isDT ? 0.80 : isBVA ? 0.75 : 0.60;
+      const C = isAI ? 0.80 : isUI ? 0.85 : +((i * 37) % 10 / 10).toFixed(2);
+      const F = isAI ? 0.90 : isUI ? 0.95 : (i % 3 === 0 ? 0.8 : 0.5);
+      const U = isUI ? 1.00 : isAI ? 0.50 : 0.20;
+      const risk = +(0.35 * D + 0.25 * C + 0.25 * F + 0.15 * U).toFixed(3);
+      return { test_id: id, D, C, F, U, risk, status: "passed", duration_ms: 4 + (i * 7) % 40 };
     });
     if (strategy === "risk") rows.sort((a, b) => b.risk - a.risk);
     else if (strategy === "greedy") rows.sort((a, b) => b.U - a.U);
     else if (strategy === "random") rows.sort((a, b) => ((a.duration_ms * 31) % 17) - ((b.duration_ms * 31) % 17));
     else rows.sort((a, b) => a.test_id.localeCompare(b.test_id));
     rows = rows.map((r, i) => ({ rank: i + 1, ...r }));
-    return { run_id: 1, strategy, total: rows.length, passed: rows.length, failed: 0, order: rows };
+    return { run_id: (state.lastRun?.run_id || 0) + 1, strategy, total: rows.length, passed: rows.length, failed: 0, order: rows };
   },
 };
 
@@ -177,6 +189,15 @@ function showView(name) {
     view.hidden = view.id !== `view-${name}`;
   }
   if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
+
+  // Cross-tab state synchronization
+  if (name === "review") {
+    loadQueue().catch(() => {});
+  } else if (name === "dashboard") {
+    call("GET", "/dashboard", null, DEMO.dashboard)
+      .then((d) => renderDashboard(d))
+      .catch(() => {});
+  }
 }
 
 // ------------------------------------------------------------------ dashboard
@@ -349,8 +370,11 @@ async function generateAI() {
 
 // ------------------------------------------------------------------ HITL review
 function updateReviewCount(n) {
-  const pending = n ?? state.queue.filter((q) => q.review_status === "PENDING_REVIEW").length;
+  const pending = n !== undefined ? n : state.queue.filter((q) => q.review_status === "PENDING_REVIEW").length;
   byId("review-count").textContent = pending;
+  if (state.results && state.results.kpis) {
+    state.results.kpis.pending_reviews = pending;
+  }
 }
 
 async function loadQueue() {
@@ -431,6 +455,7 @@ async function review(action) {
   const updated = await call("POST", `/review/${item.id}/${action}`, body, () => DEMO.review(item, action, body));
   Object.assign(item, updated);
   selectItem(item.id);
+  updateReviewCount();
   toast(`${item.test_id}: ${item.review_status}`);
 }
 
