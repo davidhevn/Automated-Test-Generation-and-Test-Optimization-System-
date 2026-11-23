@@ -494,13 +494,20 @@ async function execute() {
     const run = await call("POST", "/execute", { strategy }, () => DEMO.execute(strategy));
     state.lastRun = run;
     byId("run-summary").textContent = `Run #${run.run_id} · ${run.strategy}: ${run.passed}/${run.total} passed, ${run.failed} failed`;
+    const metricTips = {
+      D: { title: "Defects D", text: "Mật độ lỗi lịch sử của module (α = 0.4)" },
+      C: { title: "Churn C", text: "Tần suất sửa đổi mã nguồn (β = 0.3)" },
+      F: { title: "Recent F", text: "Tần suất thất bại gần đây của test (γ = 0.2)" },
+      U: { title: "Uncov. U", text: "Độ phủ bổ sung chưa bao quát (δ = 0.1)" },
+    };
     byId("run-table").querySelector("tbody").replaceChildren(...(run.order || []).map((r) =>
       el("tr", { "data-testid": `run-row-${r.rank}` },
-        el("td", {}, r.rank), el("td", {}, el("code", {}, r.test_id)),
-        el("td", { class: "num" }, r.risk?.toFixed(3) ?? "–"),
-        ...["D", "C", "F", "U"].map((k) => el("td", { class: "num" }, r[k] ?? "–")),
-        el("td", {}, el("span", { class: `status ${r.status}` }, r.status)),
-        el("td", { class: "num" }, r.duration_ms ?? "–"))));
+        el("td", { "data-tooltip": `Hạng thực thi: #${r.rank} / ${run.total}`, "data-tooltip-title": "Thứ tự ưu tiên" }, r.rank),
+        el("td", {}, el("code", { "data-tooltip": `Mã ca kiểm thử: ${r.test_id}`, "data-tooltip-title": "Test ID" }, r.test_id)),
+        el("td", { class: "num", "data-tooltip": `Điểm rủi ro tổng hợp: ${r.risk?.toFixed(3)}`, "data-tooltip-title": "Chỉ số R(t)", "data-tooltip-formula": "R(t) = α·D + β·C + γ·F + δ·U" }, r.risk?.toFixed(3) ?? "–"),
+        ...["D", "C", "F", "U"].map((k) => el("td", { class: "num", "data-tooltip": `${metricTips[k].text}: ${r[k] ?? 0}`, "data-tooltip-title": metricTips[k].title }, r[k] ?? "–")),
+        el("td", {}, el("span", { class: `status ${r.status}`, "data-tooltip": `Trạng thái: ${r.status.toUpperCase()}`, "data-tooltip-title": "Status" }, r.status)),
+        el("td", { class: "num", "data-tooltip": `Thời gian thực thi: ${r.duration_ms} ms`, "data-tooltip-title": "Duration" }, r.duration_ms ?? "–"))));
     renderReports();
     await refreshDashboard();
     toast(`Run #${run.run_id} finished (${run.strategy}).`);
@@ -552,12 +559,92 @@ async function init() {
     });
   }
   addMetricToggle();
+  initTooltips();
 
   await guard(async () => renderDashboard(await call("GET", "/dashboard", null, DEMO.dashboard)))();
   await guard(loadQueue)();
   renderReports();
   window.addEventListener("load", drawCharts); // Chart.js is loaded with defer
   document.body.dataset.ready = "true";
+}
+
+function initTooltips() {
+  const tip = document.createElement("div");
+  tip.id = "ato-tooltip";
+  tip.setAttribute("role", "tooltip");
+  tip.setAttribute("aria-hidden", "true");
+  document.body.appendChild(tip);
+
+  let currentTarget = null;
+
+  function showTip(el) {
+    if (!el) return;
+    const text = el.getAttribute("data-tooltip");
+    if (!text) return;
+
+    currentTarget = el;
+    const title = el.getAttribute("data-tooltip-title");
+    const formula = el.getAttribute("data-tooltip-formula");
+
+    let html = "";
+    if (title) html += `<div class="tt-title">${title}</div>`;
+    html += `<div class="tt-body">${text}</div>`;
+    if (formula) html += `<div class="tt-formula">${formula}</div>`;
+    tip.innerHTML = html;
+
+    tip.classList.add("visible");
+    tip.setAttribute("aria-hidden", "false");
+
+    const rect = el.getBoundingClientRect();
+    const tipWidth = tip.offsetWidth;
+    const tipHeight = tip.offsetHeight;
+
+    let left = rect.left + (rect.width / 2) - (tipWidth / 2);
+    let top = rect.top - tipHeight - 8;
+
+    if (left < 10) left = 10;
+    if (left + tipWidth > window.innerWidth - 10) {
+      left = window.innerWidth - tipWidth - 10;
+    }
+    if (top < 10) {
+      top = rect.bottom + 8;
+    }
+
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function hideTip(e) {
+    if (!currentTarget) return;
+    if (e && e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-tooltip]") === currentTarget) {
+      return;
+    }
+    currentTarget = null;
+    tip.classList.remove("visible");
+    tip.setAttribute("aria-hidden", "true");
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest && e.target.closest("[data-tooltip]");
+    if (el) showTip(el);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    hideTip(e);
+  });
+
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest && e.target.closest("[data-tooltip]");
+    if (el) showTip(el);
+  });
+
+  document.addEventListener("focusout", () => {
+    hideTip();
+  });
+
+  window.addEventListener("scroll", () => {
+    hideTip();
+  }, { passive: true });
 }
 
 document.addEventListener("DOMContentLoaded", init);

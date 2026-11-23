@@ -204,3 +204,16 @@ def test_workbench_approved_test_syncs_to_prioritized_run(wb):
     # Verify TC-AI-003 is present in the executed suite table
     table_text = wb.get_by_test_id("run-table").inner_text()
     assert "TC-AI-003" in table_text
+
+
+def test_workbench_prioritized_run_tooltips(wb):
+    """Verify tooltips appear when hovering over prioritized run table headers and metrics."""
+    wb.get_by_test_id("tab-execute").click()
+    expect(wb.get_by_test_id("view-execute")).to_be_visible()
+
+    # Hover over R(t) header
+    rt_header = wb.locator("th[data-tooltip-title*='R(t)']")
+    rt_header.hover()
+    tooltip = wb.locator("#ato-tooltip")
+    expect(tooltip).to_be_visible()
+    expect(tooltip).to_contain_text("R(t) = α·D + β·C + γ·F + δ·U")
