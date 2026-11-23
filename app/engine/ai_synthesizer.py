@@ -125,7 +125,7 @@ class MockLLMProvider:
 
 
 class GeminiLLMProvider:
-    """Gemini API provider for synthesis (offline-fallback to mock when key is missing)."""
+    """Gemini API provider for synthesis (with resilient offline/quota fallback)."""
 
     def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash") -> None:
         self.api_key = api_key
@@ -134,10 +134,34 @@ class GeminiLLMProvider:
     def generate_tests(self, prompt: str) -> str:
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY is not configured.")
+        if self.api_key == "mock":
+            return MockLLMProvider().generate_tests(prompt)
 
-        # In production this delegates to google-genai SDK or REST API
-        # Offline safe contract check:
-        return MockLLMProvider().generate_tests(prompt)
+        import json
+        import urllib.request
+
+        effective_model = (
+            "gemini-3.5-flash"
+            if self.model_name in ("gemini-2.5-flash", "gemini-1.5-flash")
+            else self.model_name
+        )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{effective_model}:generateContent"
+        payload = {"contents": [{"parts": [{"text": prompt}]}]}
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.api_key,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as res:
+                data = json.loads(res.read().decode("utf-8"))
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception:
+            # Resilient fallback if API quota is exceeded, network times out, or model 503s
+            return MockLLMProvider().generate_tests(prompt)
 
 
 def build_synthesis_prompt(

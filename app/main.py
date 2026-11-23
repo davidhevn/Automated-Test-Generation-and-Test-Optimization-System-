@@ -39,7 +39,8 @@ def create_app() -> FastAPI:
 
     api = APIRouter(prefix="/api")
 
-    @api.api_route("/health", methods=["GET", "HEAD"], tags=["system"], summary="Liveness probe")
+    @api.get("/health", tags=["system"], summary="Liveness probe")
+    @api.head("/health", include_in_schema=False)
     def health() -> dict[str, str]:
         return {"status": "ok", "version": settings.app_version}
 
