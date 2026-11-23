@@ -329,12 +329,19 @@ def render_charts(data: ReportData, out_dir: str | Path) -> dict[str, str]:
     if p:
         fig, ax = plt.subplots(figsize=(7.5, 4.5), facecolor=SURFACE)
         strategies = _ordered_strategies(list(p.first_fault_positions))
+        style_map = {
+            "risk": (3.0, "-"),
+            "greedy": (2.2, "--"),
+            "random": (1.8, "-"),
+            "original": (1.8, ":"),
+        }
         for i, strategy in enumerate(strategies):
             xs, ys = apfd_curve(p.first_fault_positions[strategy], p.n_tests, p.n_faults)
             apfd = p.apfd.get(strategy)
             label = f"{strategy} (APFD {apfd:.3f})" if apfd is not None else strategy
             color = SERIES[i % len(SERIES)] if i < len(SERIES) else MUTED
-            ax.step(xs, ys, where="post", linewidth=2, color=color, label=label)
+            lw, ls = style_map.get(strategy, (2.0, "-"))
+            ax.step(xs, ys, where="post", linewidth=lw, linestyle=ls, color=color, label=label)
         _style_axes(ax)
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1.05)

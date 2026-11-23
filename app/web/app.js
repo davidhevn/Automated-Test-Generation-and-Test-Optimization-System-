@@ -309,14 +309,25 @@ function drawCharts() {
       title: (items) => `${Math.round(items[0].parsed.x * p.n_tests)} of ${p.n_tests} tests run`,
       label: (c) => `${c.dataset.label}: ${Math.round(c.parsed.y * 100)}% of faults`,
     };
+    const STYLE_MAP = {
+      risk: { width: 3.5, dash: [] },
+      greedy: { width: 2.8, dash: [6, 4] },
+      random: { width: 2, dash: [] },
+      original: { width: 2.2, dash: [2, 3] },
+    };
     state.charts.apfd = new Chart(document.getElementById("chart-apfd"), {
       type: "line",
-      data: { datasets: names.map((s, i) => ({
-        label: `${s} (APFD ${p.apfd[s]?.toFixed(3) ?? "–"})`,
-        data: apfdCurve(p.first_fault_positions[s], p.n_tests, p.n_faults),
-        borderColor: SERIES[i] || BEFORE, backgroundColor: SERIES[i] || BEFORE,
-        borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, stepped: "after",
-      })) },
+      data: { datasets: names.map((s, i) => {
+        const style = STYLE_MAP[s] || { width: 2, dash: [] };
+        return {
+          label: `${s} (APFD ${p.apfd[s]?.toFixed(3) ?? "–"})`,
+          data: apfdCurve(p.first_fault_positions[s], p.n_tests, p.n_faults),
+          borderColor: SERIES[i] || BEFORE, backgroundColor: SERIES[i] || BEFORE,
+          borderWidth: style.width,
+          borderDash: style.dash,
+          pointRadius: 0, pointHoverRadius: 4, stepped: "after",
+        };
+      }) },
       options: opts,
     });
   }
