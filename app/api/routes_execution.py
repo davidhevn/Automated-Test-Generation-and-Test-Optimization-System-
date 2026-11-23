@@ -6,6 +6,7 @@ Contracts: docs/CONTRACTS.md section 4.7, 4.12 & 4.13. Phase 7A - Hoang.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.engine.interfaces import ReviewStatus
-from app.engine.report_exporter import export_html, export_markdown, load_results
+from app.engine.report_exporter import ReportData, export_html, export_markdown, load_results
 from app.engine.risk_prioritizer import (
     RiskPrioritizer,
     TestCaseRiskProfile,
@@ -93,6 +94,7 @@ class DashboardResponse(BaseModel):
     kpis: DashboardKPIs
     coverage: CoverageSummaryResponse
     prioritization: dict[str, Any]
+    latest_run: dict[str, Any] | None = None
 
 
 @router.get(
@@ -121,10 +123,26 @@ def get_dashboard(
         pending_reviews=actual_pending if actual_pending > 0 else 0,
     )
 
+    latest_run_rec = session.scalars(select(TestRun).order_by(TestRun.id.desc())).first()
+    latest_run_dict = None
+    if latest_run_rec:
+        started_iso = (
+            latest_run_rec.started_at.isoformat() if latest_run_rec.started_at else None
+        )
+        latest_run_dict = {
+            "run_id": latest_run_rec.id,
+            "strategy": latest_run_rec.strategy,
+            "total": latest_run_rec.total,
+            "passed": latest_run_rec.passed,
+            "failed": latest_run_rec.failed,
+            "started_at": started_iso,
+        }
+
     return DashboardResponse(
         kpis=kpis,
         coverage=results["coverage"],
         prioritization=results["prioritization"],
+        latest_run=latest_run_dict,
     )
 
 
@@ -312,29 +330,88 @@ def coverage(run_id: int) -> dict[str, Any]:
     return results["coverage"]
 
 
+def _prepare_report_data_for_run(run_id: int, session: Session) -> ReportData:
+    _ensure_results()
+    data = load_results(RESULTS_FILE)
+    test_run = session.get(TestRun, run_id)
+    if not test_run:
+        test_run = session.scalars(select(TestRun).order_by(TestRun.id.desc())).first()
+
+    if test_run:
+        data.meta.title = (
+            f"AutoTestOpt Comprehensive Test Summary & TCP Report — "
+            f"Run #{test_run.id} ({test_run.strategy})"
+        )
+        if test_run.started_at:
+            data.meta.generated_at = test_run.started_at.strftime("%Y-%m-%d %H:%M:%S")
+        else:
+            data.meta.generated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        if data.execution:
+            data.execution.total = test_run.total
+            data.execution.passed = test_run.passed
+            data.execution.failed = test_run.failed
+
+            results = list(
+                session.scalars(select(TestResult).where(TestResult.run_id == test_run.id)).all()
+            )
+            if results:
+                total_ms = sum(r.duration_ms for r in results)
+                data.execution.duration_s = max(0.1, round(total_ms / 1000.0, 2))
+
+                db_test_cases = {
+                    t.test_id: t.technique for t in session.scalars(select(TestCase)).all()
+                }
+                tech_counts = dict(data.execution.by_technique)
+                for r in results:
+                    tech = db_test_cases.get(r.test_id)
+                    if tech:
+                        tech_counts[tech] = tech_counts.get(tech, 0) + 1
+                data.execution.by_technique = tech_counts
+
+        if data.prioritization:
+            data.prioritization.n_tests = max(test_run.total, data.prioritization.n_tests)
+
+    return data
+
+
 @router.get(
     "/report/{run_id}.html",
     summary="Test report as self-contained HTML",
 )
-def report_html(run_id: int) -> Response:
+def report_html(
+    run_id: int,
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
     """Generate and return self-contained IEEE 829 HTML test report."""
-    _ensure_results()
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    data = load_results(RESULTS_FILE)
-    html_path = export_html(data, REPORTS_DIR)
+    data = _prepare_report_data_for_run(run_id, session)
+    html_path = export_html(data, REPORTS_DIR, filename=f"test_report_run_{run_id}.html")
+    export_html(data, REPORTS_DIR, filename="test_report.html")
     content = Path(html_path).read_text(encoding="utf-8")
-    return Response(content=content, media_type="text/html")
+    resp = Response(content=content, media_type="text/html")
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    resp.headers["Pragma"] = "no-cache"
+    resp.headers["Expires"] = "0"
+    return resp
 
 
 @router.get(
     "/report/{run_id}.md",
     summary="Test report as Markdown",
 )
-def report_markdown(run_id: int) -> Response:
+def report_markdown(
+    run_id: int,
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
     """Generate and return IEEE 829 Markdown test summary report."""
-    _ensure_results()
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    data = load_results(RESULTS_FILE)
-    md_path = export_markdown(data, REPORTS_DIR)
+    data = _prepare_report_data_for_run(run_id, session)
+    md_path = export_markdown(data, REPORTS_DIR, filename=f"test_report_run_{run_id}.md")
+    export_markdown(data, REPORTS_DIR, filename="test_report.md")
     content = Path(md_path).read_text(encoding="utf-8")
-    return Response(content=content, media_type="text/markdown")
+    resp = Response(content=content, media_type="text/markdown")
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    resp.headers["Pragma"] = "no-cache"
+    resp.headers["Expires"] = "0"
+    return resp

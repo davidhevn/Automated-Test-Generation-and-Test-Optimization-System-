@@ -16,3 +16,4 @@ node_modules/
 .idea/
 .vscode/
 *.log
+experiments/reports/test_report_run_*

@@ -124,6 +124,14 @@ const DEMO = {
       },
       prioritization: { n_tests: 140 + dynamicAdded, n_faults: 20, first_fault_positions: positions,
         apfd: { risk: 0.887, greedy: 0.682, random: 0.476, original: 0.428 } },
+      latest_run: state.lastRun || {
+        run_id: 1,
+        strategy: "risk",
+        total: 140 + dynamicAdded,
+        passed: 140 + dynamicAdded,
+        failed: 0,
+        started_at: new Date().toISOString(),
+      },
     };
   },
   specs: () => ({ id: 1, name: "pricing.spec.yaml", format: "yaml" }),
@@ -203,6 +211,13 @@ function showView(name) {
     call("GET", "/dashboard", null, DEMO.dashboard)
       .then((d) => renderDashboard(d))
       .catch(() => {});
+  } else if (name === "reports") {
+    call("GET", "/dashboard", null, DEMO.dashboard)
+      .then((d) => {
+        if (d && d.latest_run) state.lastRun = d.latest_run;
+        renderReports();
+      })
+      .catch(() => renderReports());
   }
 }
 
@@ -238,6 +253,11 @@ function renderDashboard(d) {
   byId("kpi-apfd").textContent = p?.apfd?.risk !== undefined ? p.apfd.risk.toFixed(3) : "–";
   byId("kpi-faults").textContent = k.faults_total ? `${k.faults_detected}/${k.faults_total}` : "–";
   updateReviewCount(k.pending_reviews);
+
+  if (d.latest_run && !state.lastRun) {
+    state.lastRun = d.latest_run;
+    renderReports();
+  }
 
   if (cov) {
     fillTable(byId("coverage-table"),
@@ -522,8 +542,12 @@ function renderReports() {
   for (const [id, ext] of [["btn-report-html", "html"], ["btn-report-md", "md"]]) {
     const a = byId(id);
     a.setAttribute("aria-disabled", String(!run));
-    if (run && !state.demo) { a.href = `/api/report/${run.run_id}.${ext}`; a.target = "_blank"; }
-    else a.removeAttribute("href");
+    if (run && !state.demo) {
+      a.href = `/api/report/${run.run_id}.${ext}?t=${Date.now()}`;
+      a.target = "_blank";
+    } else {
+      a.removeAttribute("href");
+    }
   }
 }
 

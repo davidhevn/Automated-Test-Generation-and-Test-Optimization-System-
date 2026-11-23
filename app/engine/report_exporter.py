@@ -652,21 +652,21 @@ def render_html(data: ReportData, figures_b64: dict[str, str]) -> str:
 
 
 # --------------------------------------------------------------------------- exports
-def export_markdown(data: ReportData, out_dir: str | Path) -> str:
+def export_markdown(data: ReportData, out_dir: str | Path, filename: str = "test_report.md") -> str:
     out = Path(out_dir)
     charts = render_charts(data, out / "figures")
     rel = {k: f"figures/{Path(v).name}" for k, v in charts.items()}
-    path = out / "test_report.md"
+    path = out / filename
     path.write_text(render_markdown(data, rel), encoding="utf-8")
     return str(path)
 
 
-def export_html(data: ReportData, out_dir: str | Path) -> str:
+def export_html(data: ReportData, out_dir: str | Path, filename: str = "test_report.html") -> str:
     """Self-contained HTML (charts embedded as base64 PNG) - safe to e-mail or attach."""
     out = Path(out_dir)
     charts = render_charts(data, out / "figures")
     b64 = {k: base64.b64encode(Path(v).read_bytes()).decode("ascii") for k, v in charts.items()}
-    path = out / "test_report.html"
+    path = out / filename
     path.write_text(render_html(data, b64), encoding="utf-8")
     return str(path)
 
