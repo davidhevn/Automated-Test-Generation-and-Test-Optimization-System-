@@ -13,6 +13,8 @@ coverage.xml
 test-results.xml
 test-artifacts/
 node_modules/
+.cloudflare/
+dist/
 .idea/
 .vscode/
 *.log
