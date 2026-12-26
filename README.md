@@ -3,7 +3,11 @@
 > Software Engineering course project — **Group 5 / Topic 5**
 > Thai Nguyen University of Information and Communication Technology (ICTU) — Instructor: PhD. Nguyen Thanh Hai
 
-![status](https://img.shields.io/badge/status-all%20phases%20done%20%E2%9C%85-brightgreen) ![python](https://img.shields.io/badge/python-3.12-informational) ![tests](https://img.shields.io/badge/tests-350%2B%20passed-success) ![license](https://img.shields.io/badge/license-academic-lightgrey)
+![status](https://img.shields.io/badge/status-all%20phases%20done%20%E2%9C%85-brightgreen) ![python](https://img.shields.io/badge/python-3.12-informational) ![tests](https://img.shields.io/badge/tests-378%20passed-success) ![deploy](https://img.shields.io/badge/live-autotestopt.ap.vn-blue) ![license](https://img.shields.io/badge/license-academic-lightgrey)
+
+> 🌐 **Live Production Workbench:** **[https://autotestopt.ap.vn](https://autotestopt.ap.vn/)**  
+> 📖 **Interactive API Docs (Swagger):** **[https://autotestopt.ap.vn/docs](https://autotestopt.ap.vn/docs)**  
+> ☁️ **Hosted on:** Cloudflare Containers + Workers (`autotestopt.ap.vn`)
 
 ## 1. Overview
 
@@ -67,22 +71,25 @@ Results obtained from real test execution and prioritized risk ranking (`experim
   - Self-contained HTML: [`experiments/reports/test_report.html`](experiments/reports/test_report.html)
   - Figures: [`coverage_before_after.png`](experiments/reports/figures/coverage_before_after.png) & [`apfd_curves.png`](experiments/reports/figures/apfd_curves.png)
 
-## 5. Planned Architecture
+## 5. Architecture
 
 ```
 autotestopt-system/
-├── app/                 # AutoTestOpt platform (FastAPI, engine, API, web workbench)
-├── sut_orderbooker/     # System Under Test + fault injection (FAULTS=F01,F05,...)
-├── specs/               # YAML specifications that drive test generation
-├── tests/               # platform / baseline_manual / generated_unit / e2e_playwright
-├── experiments/         # fault matrix, APFD, coverage before/after
-├── docs/                # PROJECT_PLAN.md, CONTRACTS.md, TDD_LOG.md, PROGRESS.md
-└── .github/workflows/   # CI pipeline
+├── app/                    # AutoTestOpt platform (FastAPI, engine, API, web workbench)
+├── sut_orderbooker/        # System Under Test + fault injection (FAULTS=F01,F05,...)
+├── specs/                  # YAML specifications that drive test generation
+├── tests/                  # platform / baseline_manual / generated_unit / e2e_playwright
+├── experiments/            # fault matrix, APFD, coverage before/after
+├── docs/                   # PROJECT_PLAN.md, CONTRACTS.md, TDD_LOG.md, PROGRESS.md
+├── src/worker.ts           # Cloudflare Worker + Durable Object proxy to FastAPI container
+├── cloudflare.config.ts    # Cloudflare Containers & Workers deployment config
+├── Dockerfile.cloudflare   # Slim production container image for Cloudflare
+└── .github/workflows/      # CI/CD pipeline (Ruff + Pytest + Docker check)
 ```
 
-Data flow: **Parse Spec → Generate Tests (EP/BVA/DT + AI) → HITL Review → Prioritize & Execute → Coverage & Report**.
+Data flow: **Parse Spec → Generate Tests (EP/BVA/DT + AI) → HITL Review → Real Execution & Risk Prioritization → Coverage & IEEE 829 Report**.
 
-## 5. Getting Started
+## 6. Getting Started (Local Development)
 
 ```powershell
 git clone https://github.com/davidhevn/Automated-Test-Generation-and-Test-Optimization-System-.git
@@ -95,7 +102,7 @@ uvicorn app.main:app --reload      # http://127.0.0.1:8000/docs
 
 ### One-Click Verification & Test Suite Runner
 
-To run all 358 tests, measure code coverage, check linting, and generate reports in one click:
+To run all tests, measure code coverage, check linting, and generate reports:
 ```cmd
 run_all.bat
 ```
@@ -107,13 +114,23 @@ Or with PowerShell:
 > The default LLM provider is an **offline mock** (`LLM_PROVIDER=mock`), so no API key is needed.
 > Set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` in `.env` to use Gemini.
 
-## 6. Contribution Workflow
+## 7. Production Deployment (Cloudflare Containers)
+
+The production workbench is containerized with `Dockerfile.cloudflare` and deployed to **Cloudflare Containers + Workers** with custom domain routing on `https://autotestopt.ap.vn`:
+
+```powershell
+npm install
+# Provide GEMINI_API_KEY in .env or --secrets-file
+npx cf deploy
+```
+
+## 8. Contribution Workflow
 
 - Feature-branch + Pull Request; **no direct pushes to `main`**; peer review (`Hoang ↔ Trang`); CI must pass.
 - Branch names: `feat/<phase>-<short-name>`; commits follow **Conventional Commits** (`feat:`, `fix:`, `test:`, `docs:`, `ci:` …).
 - Follow TDD (Red → Green → Refactor) and log cycles in `docs/TDD_LOG.md`.
 - Details: see [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md), section 3.
 
-## 7. Academic Integrity
+## 9. Academic Integrity
 
 AI tools used during development are declared in the project report (Appendix D) in accordance with the course requirements.
